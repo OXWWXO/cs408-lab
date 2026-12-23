@@ -1,0 +1,14 @@
+'use strict';
+const test=require('node:test'), assert=require('node:assert/strict');
+const {heap,bank,fragment,numbers}=require('../core.js');
+test('升序八元素：六次交换、正确快照，不修改调用方',()=>{const a=[1,2,3,4,5,6,7,8],s=heap(a);assert.deepEqual(s.at(-1).array,[8,5,7,4,1,6,3,2]);assert.equal(s.at(-1).swaps,6);assert.deepEqual(s[0].array,a);assert.equal(a[0],1);});
+test('含重复、负数、单元素的堆，逐项保持多重集且父结点不小于孩子',()=>{for(let n=1;n<=31;n++){const a=Array.from({length:n},(_,i)=>(i*37+n*11)%13-6);const h=heap(a).at(-1).array;assert.deepEqual([...a].sort(),[...h].sort());for(let i=1;i<h.length;i++)assert.ok(h[(i-1)>>1]>=h[i]);}});
+test('文本输入严格拒绝非整数，支持中文逗号',()=>{assert.deepEqual(numbers('1，2 -3','数组',-9,9,3),[1,2,-3]);for(const x of ['', '2.4','1x','0x2','32'])assert.throws(()=>numbers(x,'',-9,9,4));});
+const A=[3,3,2],B=[[0,1,0],[2,0,0],[3,0,2],[2,1,1],[0,0,2]],C=[[7,5,3],[3,2,2],[9,0,2],[2,2,2],[4,3,3]];
+test('安全性检查按列比较，归还 Allocation 而非 Max',()=>{assert.deepEqual(bank(A,B,C).eligible,[1,3]);assert.deepEqual(bank(A,B,C,[1]).work,[5,3,2]);assert.deepEqual(bank(A,B,C,[1,3,4,0,2]).work,[10,5,7]);assert.ok(bank(A,B,C,[3,1,0,2,4]).complete);});
+test('不安全与无效输入区分',()=>{assert.ok(bank([0],[[1],[1]],[[2],[2]]).unsafe);assert.throws(()=>bank(A,B,C,[0]));assert.throws(()=>bank(A,B,C,[1,1]));assert.throws(()=>bank([0],[[2]],[[1]]));assert.throws(()=>bank([0],[[1]],[[3]]));});
+test('4000 字节，MTU 1500',()=>{const r=fragment(4000,1500).rows;assert.deepEqual(r.map(v=>v.size),[1480,1480,1040]);assert.deepEqual(r.map(v=>v.offset),[0,185,370]);assert.deepEqual(r.map(v=>v.mf),[true,true,false]);assert.equal(r.at(-1).end,3999);});
+test('再分片保留原始片偏移、MF',()=>{const r=fragment(1480,620,20,185,true).rows;assert.deepEqual(r.map(v=>v.offset),[185,260,335]);assert.deepEqual(r.map(v=>v.mf),[true,true,true]);assert.equal(r.at(-1).end,2959);});
+test('DF/MTU 边界、最后一片无需对齐',()=>{assert.ok(fragment(1481,1500,20,0,false,true).blocked);assert.equal(fragment(1480,1500,20,0,false,true).rows.length,1);assert.equal(fragment(1481,1501).rows[0].size,1481);assert.deepEqual(fragment(2961,1501).rows.map(r=>r.size),[1480,1481]);});
+test('拒绝非法首部长、超长重组、非末片未对齐',()=>{assert.throws(()=>fragment(9,1500,20,0,true));assert.throws(()=>fragment(1,1500,22));assert.throws(()=>fragment(16,1500,20,8190));assert.throws(()=>fragment(1,1500,20,1,false,true));});
+test('不同载荷/首部/MTU组合：不越界、不丢字节、片偏移连续',()=>{for(const h of [20,24,60])for(const m of [68,99,128,1499,1500])for(const p of [1,8,73,740,1984,3999]){const r=fragment(p,m,h,3);let used=0;r.rows.forEach(x=>{assert.ok(x.length<=m);assert.equal(x.start,24+used);assert.equal(x.offset*8,x.start);if(x.mf)assert.equal(x.size%8,0);used+=x.size;});assert.equal(used,p);}});
