@@ -1,5 +1,11 @@
 # 408 Lab · 考研可视化实验室
 
+[打开在线实验室](https://oxwwxo.github.io/cs408-lab/)　·　[下载单文件离线版](https://github.com/OXWWXO/cs408-lab/raw/refs/heads/main/CS408Lab.html)
+
+第一次使用可以先试[五级指令流水线](https://oxwwxo.github.io/cs408-lab/#pipeline/6/3)、[堆排序](https://oxwwxo.github.io/cs408-lab/#heap)或[页面置换](https://oxwwxo.github.io/cs408-lab/#page)。
+
+双击 **CS408Lab.html** 即可离线学习，计算、图解和题解都在本机运行。在线版由 GitHub Pages 发布，离线单文件无需安装依赖。
+
 四门课、24 章、33 个实验、154 个可运行案例。每道例题都有一组可编辑的输入、逐步演示和参考解答。知识地图另有 100 条复习笔记和 24 道原创单选题。
 
 ![分支误判时的五级指令流水线](docs/pipeline.png)
