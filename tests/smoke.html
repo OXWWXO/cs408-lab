@@ -6,6 +6,11 @@
   <pre id="result">PENDING</pre>
   <iframe title="被测实验台" width="1280" height="800"></iframe>
   <script src="../core.js"></script>
+  <script src="../pipeline.js"></script>
+  <script src="../architecture.js"></script>
+  <script src="../ds.js"></script>
+  <script src="../os.js"></script>
+  <script src="../net.js"></script>
   <script src="../labs.js"></script>
   <script>
     const frame = document.querySelector('iframe'),
@@ -42,8 +47,40 @@
             ok(!id('next').disabled, '回退');
             id('reset').click();
             ok(id('seek').value === '0', '重置');
+            ok(
+              id('scenarios').querySelectorAll('[data-case]').length === lab.lesson.cases.length,
+              '题型数量',
+            );
+            for (const [k, c] of lab.lesson.cases.entries()) {
+              one('[data-case="' + k + '"]').click();
+              ok(
+                !id('error').textContent &&
+                  one('[data-case="' + k + '"]').getAttribute('aria-pressed') === 'true',
+                '代入 ' + c.name + ' ' + id('error').textContent,
+              );
+              ok(id('analysis').textContent.includes(c.solution), '参考解答 ' + c.name);
+              id('last').click();
+              ok(
+                id('next').disabled &&
+                  id('canvas').childElementCount &&
+                  !id('canvas').textContent.includes('undefined'),
+                '末步 ' + c.name,
+              );
+              ok(d.documentElement.scrollWidth <= width, '题型横向溢出 ' + c.name);
+            }
+            id('defaults').click();
           }
         }
+        await go('pipeline');
+        one('[data-case="5"]').click();
+        one('th[data-cycle="2"]').click();
+        ok(!one('#canvas tr.flushed'), '判定前不标清空');
+        id('last').click();
+        ok(d.querySelectorAll('#canvas tr.flushed').length === 2, '误判清空');
+        one('[data-alt]').click();
+        ok(one('#fields select').value !== '完整旁路', '对照计算');
+        one('th[data-cycle="3"]').click();
+        ok(id('seek').value === '2', '周期跳转');
         await go('heap');
         one('#fields textarea').value = '1 2 3 4 5 6 7 8';
         id('form').requestSubmit();

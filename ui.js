@@ -145,6 +145,208 @@
     );
     progress();
   }
+  // Match by the complete input vector so a worked answer can never be attached
+  // to a customized problem by mistake.
+  function lessonPanel(v) {
+    const lesson = current.lesson;
+    if (!lesson) return;
+    const index = lesson.cases.findIndex(
+      (c) =>
+        c.values.length === v.length && c.values.every((x, j) => String(x).trim() === String(v[j]).trim()),
+    );
+    const active = lesson.cases[index];
+    $('summary').textContent = active ? active.question : current.summary;
+    $('scenarios').innerHTML =
+      '<span>典型题型</span><div class="caseButtons">' +
+      lesson.cases
+        .map(
+          (c, i) =>
+            '<button data-case="' + i + '" aria-pressed="' + (index === i) + '">' + esc(c.name) + '</button>',
+        )
+        .join('') +
+      '</div>';
+    const signature = current.id + ':' + index;
+    if ($('lesson').dataset.signature !== signature) {
+      $('lesson').dataset.signature = signature;
+      $('lesson').innerHTML =
+        '<div class="bar"><h2>' +
+        icon('book') +
+        '解题方法</h2></div><div class="guideGrid"><div><h3>推导步骤</h3><p>' +
+        esc(lesson.method) +
+        '</p></div><div><h3>适用条件与易错点</h3><p>' +
+        esc(lesson.pitfall) +
+        '</p></div></div>' +
+        (current.id === 'pipeline'
+          ? '<details><summary>可用指令与初值格式 ' +
+            icon('down') +
+            '</summary><p>使用 MIPS 风格的教学指令。R0 恒为 0，R1 至 R31 是 32 位寄存器。未指定的寄存器与内存均为 0。初值用空格分隔，例如 R2=100 M[100]=9。算术按 32 位回绕，SLT、BLT、BGE 使用有符号比较。地址从 0 开始，LW、SW 需要 4 字节对齐。</p><p>算术与逻辑：ADD、SUB、AND、OR、XOR、SLT 的格式为 ADD R3,R1,R2。立即数示例 ADDI R1,R1,-1。访存示例 LW R1,0(R2) 和 SW R1,4(R2)。</p><p>分支：BEQ、BNE、BLT、BGE 后接两个寄存器与标签，例如 BNE R1,R0,loop。标签写成 loop: ADDI R1,R1,-1。支持 J label、JAL label、JR R31 与 NOP。每行一条或用分号分开，最多 24 条静态、48 条动态有效指令。</p><p>每个分支地址独立预测，1 位初态不跳，2 位初态 01，00/01 预测不跳，10/11 预测跳。分支在选定阶段末更新计数器。错误路径展示顺序预取的指令，不执行嵌套推测。停表示前端冻结，× 表示拍末清空。</p></details>'
+          : '');
+    }
+    $('analysis').innerHTML =
+      '<div class="bar"><h2>' +
+      icon('pen') +
+      (active ? '例题 · ' + esc(active.name) : '当前参数推演') +
+      '</h2><button id="toResult">跳至末步 ' +
+      icon('end') +
+      '</button></div>' +
+      (active
+        ? '<p class="question">' +
+          esc(active.question) +
+          '</p><details><summary>查看本题计算与答案 ' +
+          icon('down') +
+          '</summary><p>' +
+          esc(active.solution) +
+          '</p></details>'
+        : '<p class="question">点击任一步查看当前参数的计算过程，或选择上方典型题型载入带参考解答的例题。</p>') +
+      '<div id="stepNotes"></div><div id="compare"></div>';
+    $('toResult').onclick = () => jump(frames.length - 1);
+    const p = frames[0]?.pipeline;
+    if (p) {
+      $('compare').innerHTML =
+        '<h3>同一程序 · 不同硬件假设</h3><p>总计 ' +
+        p.cycles +
+        ' 拍 = ' +
+        p.count +
+        ' 条有效指令 + 4 拍填充和排空 + ' +
+        (p.cycles - p.count - 4) +
+        ' 拍净损失。CPI = ' +
+        (p.cycles / p.count).toFixed(2) +
+        '。数据暂停 ' +
+        p.stalls +
+        ' 拍，取指端口冲突 ' +
+        p.structural +
+        ' 拍，清空 ' +
+        p.flush +
+        ' 条。' +
+        (p.branches ? '条件分支预测命中 ' + p.correct + '/' + p.branches + '。' : '') +
+        '</p>' +
+        '<div class="gridscroll"><table><thead><tr><th>旁路方式</th><th>预测策略</th><th>数据暂停</th><th>方向命中</th><th>总周期</th><th>操作</th></tr></thead><tbody>' +
+        p.compare
+          .map(
+            (r, i) =>
+              '<tr class="' +
+              (r.active ? 'hot' : '') +
+              '"><td>' +
+              esc(r.fw) +
+              '</td><td>' +
+              esc(r.policy) +
+              '</td><td>' +
+              r.stalls +
+              '</td><td>' +
+              (p.branches ? r.correct + '/' + p.branches : '—') +
+              '</td><td>' +
+              r.cycles +
+              '</td><td>' +
+              (r.active ? '当前' : '<button data-alt="' + i + '">代入</button>') +
+              '</td></tr>',
+          )
+          .join('') +
+        '</tbody></table></div>' +
+        (p.predictions.length
+          ? '<h3>分支与跳转记录</h3><div class="gridscroll"><table><thead><tr><th>指令</th><th>判定拍</th><th>预测 PC</th><th>实际 PC</th><th>结果</th><th>预测器</th></tr></thead><tbody>' +
+            p.predictions
+              .map(
+                (r) =>
+                  '<tr><td>' +
+                  r.id +
+                  '</td><td><button data-jump="' +
+                  (r.decision - 1) +
+                  '">' +
+                  r.decision +
+                  '</button></td><td>' +
+                  4 * r.predicted +
+                  '</td><td>' +
+                  4 * r.next +
+                  '</td><td>' +
+                  (r.missed ? '清空' : '正确') +
+                  '</td><td>' +
+                  (r.branch && /位/.test(v[3])
+                    ? [r.before, r.after].map((x) => x.toString(2).padStart(+v[3][0], '0')).join(' → ')
+                    : '—') +
+                  '</td></tr>',
+              )
+              .join('') +
+            '</tbody></table></div>'
+          : '');
+      $$('[data-alt]').forEach(
+        (b) =>
+          (b.onclick = () => {
+            const row = p.compare[+b.dataset.alt],
+              next = [...v];
+            next[2] = row.fw;
+            next[3] = row.policy;
+            loadValues(next);
+            $('player').scrollIntoView({ block: 'center' });
+          }),
+      );
+      $$('[data-jump]').forEach(
+        (b) =>
+          (b.onclick = () => {
+            jump(+b.dataset.jump);
+            $('player').scrollIntoView({ block: 'center' });
+          }),
+      );
+    }
+  }
+  function loadValues(next) {
+    const advanced = $('fields').querySelector('.advanced');
+    if (advanced)
+      advanced.open = current.fields.some(
+        (f, i) =>
+          String(next[i] ?? f[1]) !== String(f[1]) &&
+          $('fields').querySelectorAll('input,textarea,select')[i].closest('.advanced'),
+      );
+    const controls = $$('#fields input,#fields textarea,#fields select');
+    controls.forEach((el, i) => (el.value = next[i] ?? current.fields[i][1]));
+    run();
+  }
+  $('scenarios').onclick = (e) => {
+    const button = e.target.closest('[data-case]');
+    if (!button) return;
+    const v = current.lesson.cases[+button.dataset.case].values;
+    loadValues(v);
+    $('scenarios').querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
+  };
+  $('canvas').onclick = (e) => {
+    const cell = e.target.closest('[data-cycle]');
+    if (cell) jump(+cell.dataset.cycle - 1);
+  };
+  function explainFrame(s) {
+    const lines = [...new Set([s.note, ...(s.detail || [])].filter(Boolean))];
+    const p = s.pipeline;
+    const changes = p?.changes.filter((a) => a[0] <= s.column);
+    const extra = changes?.length
+      ? '<p class="writes">' +
+        changes
+          .slice(-5)
+          .map(([c, k, v]) => '<span>第 ' + c + ' 拍　' + esc(k) + ' ← ' + v + '</span>')
+          .join('') +
+        '</p>'
+      : '';
+    $('reason').innerHTML =
+      '<b>' +
+      esc(s.title) +
+      '</b><span>' +
+      esc(s.note) +
+      '</span><button id="readStep">详解 ' +
+      icon('down') +
+      '</button>';
+    $('readStep').onclick = () => {
+      pause();
+      focusMode(false);
+      $('analysis').scrollIntoView({ block: 'start' });
+    };
+    if ($('stepNotes'))
+      $('stepNotes').innerHTML =
+        '<h3>' +
+        esc(s.title) +
+        ' · ' +
+        (p ? '同拍事件' : '本步推导') +
+        '</h3><ul>' +
+        lines.map((line) => '<li>' + esc(line) + '</li>').join('') +
+        '</ul>' +
+        extra;
+  }
   function fields() {
     const values = params[current.id] || current.fields.map((f) => f[1]);
     $('fields').innerHTML = current.fields
@@ -174,6 +376,20 @@
         );
       })
       .join('');
+    const limit =
+      { pipeline: 4, bank: 3, ip: 6, cache: 4, add: 5, graph: 3, syscall: 4, schedule: 4, window: 4 }[
+        current.id
+      ] ?? 4;
+    if (current.fields.length > limit) {
+      const labels = [...$('fields').children];
+      const more = document.createElement('details');
+      more.className = 'advanced';
+      more.innerHTML =
+        '<summary>进阶参数 · ' + (labels.length - limit) + ' 项 ' + icon('down') + '</summary><div></div>';
+      more.lastChild.append(...labels.slice(limit));
+      $('fields').append(more);
+      more.open = current.fields.slice(limit).some((f, i) => String(f[1]) !== String(values[i + limit]));
+    }
     const sample = {
       heap: '随机生成',
       tree: '随机生成',
@@ -197,6 +413,7 @@
     try {
       const result = current.run(v);
       frames = result;
+      lessonPanel(v);
       params[current.id] = v;
       idx = Math.min(start, frames.length - 1);
       $('error').textContent = '';
@@ -205,6 +422,14 @@
       $('error').textContent = e.message + ' 当前保留上次演示。';
     }
   }
+  $('form').addEventListener(
+    'invalid',
+    (e) => {
+      const p = e.target.closest('details');
+      if (p) p.open = true;
+    },
+    true,
+  );
   $('form').oninput = () => {
     $('error').textContent = '';
     pause();
@@ -222,7 +447,8 @@
     const id = current.id,
       v = values(),
       random = (n, max = 90) => Array.from({ length: n }, () => Math.floor(Math.random() * max) + 1);
-    if (id === 'ip') v.splice(0, 6, 1480, 620, 20, 185, '1', '0');
+    if (id === 'ip')
+      v.splice(0, v.length, 1480, 620, 20, 185, '1', '0', ...current.fields.slice(6).map((f) => f[1]));
     else if (id === 'graph') v[2] = random(8, 12).join(' ');
     else if (id === 'add') v.splice(0, 2, ...random(2, 256).map((x) => x - 129));
     else {
@@ -293,18 +519,19 @@
     const forward = Number(canvas.dataset.index) === idx - 1;
     canvas.dataset.index = idx;
     const legend = {
-      heap: ['当前结点', '较大孩子', '其他结点'],
+      heap: ['当前结点', '对比结点', '其他结点'],
       tree: ['当前访问', '已经访问', '未访问'],
-      graph: ['当前顶点', '已访问', '未访问'],
+      graph: ['当前顶点', '已处理', '未处理'],
       tcp: ['客户端发送', '服务端发送'],
       page: ['当前访问', '缺页'],
-      pipeline: ['当前周期', '暂停'],
+      pipeline: ['当前周期', '停 · 暂停', '× · 清空'],
     };
     $('legend').innerHTML = (legend[current.id] || []).map((x) => '<span>' + x + '</span>').join('');
     $('metric').textContent = s.metric || '';
     const oldBars = $$('.bars b').map((e) => e.getBoundingClientRect());
     const old = $$('[data-point]').map((e) => e.getBoundingClientRect());
     canvas.innerHTML = Visual.render(s);
+    explainFrame(s);
     if (animate && forward && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       if (s.type === 'bars') {
         const used = new Set();
@@ -350,7 +577,11 @@
     }
     const grid = canvas.querySelector('.gridscroll'),
       col = grid?.querySelector('th.hot');
-    if (col) grid.scrollLeft = col.offsetLeft - grid.clientWidth / 2;
+    if (col) grid.scrollLeft = col.offsetLeft - (grid.clientWidth + grid.querySelector('th').offsetWidth) / 2;
+    if (s.pipeline && grid) {
+      const active = [...grid.querySelectorAll('tbody tr')].filter((tr) => tr.cells[s.column]?.textContent);
+      if (active.length) grid.scrollTop = Math.max(0, active[0].offsetTop - 78);
+    }
     if (grid && s.fraction) grid.scrollTop = grid.scrollHeight;
     const seg = canvas.querySelector('.segments');
     if (seg) seg.scrollLeft = seg.scrollWidth;
@@ -570,7 +801,7 @@
     document.body.classList.remove('menu');
     $('veil').hidden = true;
     $('finder').close();
-    const hash = location.hash.slice(1),
+    const [hash, which, step] = location.hash.slice(1).split('/'),
       chapter = /^chapter-\d+$/.test(hash) ? chapters[+hash.slice(8)] : null;
     view = chapter || hash === 'map' ? 'map' : hash === 'saved' ? 'saved' : 'home';
     $('library').hidden = view === 'home';
@@ -594,8 +825,10 @@
         '">' +
         c.name +
         '</a>';
+      const selectedCase = current.lesson?.cases[Number(which) - 1];
+      if (selectedCase) params[current.id] = selectedCase.values.map(String);
       fields();
-      run();
+      run(values(), selectedCase && /^\d+$/.test(step) ? Math.max(0, +step - 1) : 0);
       study();
       star();
     } else {
@@ -631,9 +864,15 @@
       matches = (x) => x.toLowerCase().includes(q);
     const labs = experiments.filter((l) =>
       matches(
-        [l.name, l.id, l.summary, subjects[course(l)], chapters[l.chapter].name, ...l.fields.flat(2)].join(
-          ' ',
-        ),
+        [
+          l.name,
+          l.id,
+          l.summary,
+          subjects[course(l)],
+          chapters[l.chapter].name,
+          ...l.fields.flat(2),
+          ...(l.lesson?.cases || []).map((c) => c.name + ' ' + c.question),
+        ].join(' '),
       ),
     );
     const notes = chapters.flatMap((c) =>

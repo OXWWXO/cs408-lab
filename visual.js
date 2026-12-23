@@ -76,6 +76,7 @@ const Visual = (() => {
     });
     let edges = '';
     for (let i = 1; i < n; i++) {
+      if (s.values[i] === '·') continue;
       const p = (i - 1) >> 1;
       edges += line(pts[p], pts[i], s.hot.includes(p) ? (s.mark.includes(i) ? 'orange' : 'blue') : '');
     }
@@ -83,7 +84,12 @@ const Visual = (() => {
       '<div class="treeview ' +
       (depth === 4 ? 'wide' : '') +
       '">' +
-      svg(w, h, edges + pts.map((p, i) => node(p, s.values[i], color(s, i), r, i)).join('')) +
+      svg(
+        w,
+        h,
+        edges +
+          pts.map((p, i) => (s.values[i] === '·' ? '' : node(p, s.values[i], color(s, i), r, i))).join(''),
+      ) +
       '</div>' +
       strip(
         {
@@ -110,6 +116,17 @@ const Visual = (() => {
         on = s.prev[i] === j || s.prev[j] === i;
       return (
         line(pts[i], pts[j], on ? 'blue' : '') +
+        (s.directed
+          ? '<path fill="var(--' +
+            (on ? 'blue' : 'muted') +
+            ')" transform="translate(' +
+            u +
+            ' ' +
+            v +
+            ') rotate(' +
+            (Math.atan2(v - y, u - x) * 180) / Math.PI +
+            ')" d="M-28 0 L-41 -6 L-41 6 Z"/>'
+          : '') +
         '<circle class="weight" cx="' +
         (x + u) / 2 +
         '" cy="' +
@@ -152,23 +169,26 @@ const Visual = (() => {
   function messages(s) {
     let content =
       text(75, 24, s.left) + text(653, 24, s.right) + line([75, 49], [75, 400]) + line([653, 49], [653, 400]);
-    s.messages.forEach(([reverse, msg], i) => {
-      const y = 68 + 40 * i,
-        x = reverse ? 75 : 653;
+    s.messages.forEach(([reverse, msg, lost], i) => {
+      const y = 68 + i * 40,
+        x = lost ? (reverse ? 131 : 597) : reverse ? 75 : 653;
       content +=
-        line([reverse ? 653 : 75, y], [x, y], reverse ? 'orange' : 'blue') +
-        '<path fill="var(--' +
-        (reverse ? 'orange' : 'blue') +
-        ')" d="M' +
-        x +
-        ' ' +
-        y +
-        'l' +
-        (reverse ? 13 : -13) +
-        ' -7v14z"/><rect x="201" width="326" height="28" rx="8" y="' +
+        line([reverse ? 653 : 75, y], [x, y], lost ? 'lost' : reverse ? 'orange' : 'blue') +
+        (lost
+          ? text(x, y, '×', 'cross')
+          : '<path fill="var(--' +
+            (reverse ? 'orange' : 'blue') +
+            ')" d="M' +
+            x +
+            ' ' +
+            y +
+            'l' +
+            (reverse ? 13 : -13) +
+            ' -7v14z"/>') +
+        '<rect x="157" width="414" height="28" rx="8" y="' +
         (y - 14) +
         '" class="weight"/>' +
-        text(364, y, msg, 'weighttxt');
+        text(364, y, msg, msg.length > 39 ? 'longmsg' : 'weighttxt');
     });
     return svg(728, 415, content);
   }
@@ -184,13 +204,25 @@ const Visual = (() => {
         : '') +
       (s.fraction ? '<div class="meter"><div style="width:' + s.fraction * 100 + '%"></div></div>' : '') +
       '<div class="gridscroll"><table><thead><tr>' +
-      s.head.map((h, i) => '<th class="' + (i === s.column ? 'hot' : '') + '">' + esc(h) + '</th>').join('') +
+      s.head
+        .map(
+          (h, i) =>
+            '<th ' +
+            (s.pipeline && i ? 'data-cycle="' + i + '" title="跳到第 ' + i + ' 拍" ' : '') +
+            'class="' +
+            (i === s.column ? 'hot' : '') +
+            '">' +
+            esc(h) +
+            '</th>',
+        )
+        .join('') +
       '</tr></thead><tbody>' +
       s.rows
         .map(
           (r, i) =>
             '<tr class="' +
             color(s, i) +
+            (s.wrong?.includes(i) ? ' flushed' : '') +
             '">' +
             s.head
               .map((_, k) => {
@@ -200,7 +232,9 @@ const Visual = (() => {
                     ? '<span class="phase ' + esc(v) + '">' + esc(v) + '</span>'
                     : '';
                 return (
-                  '<td class="' +
+                  '<td ' +
+                  (s.pipeline && k ? 'data-cycle="' + k + '" ' : '') +
+                  'class="' +
                   (k === s.column ? 'hot' : v === '停' || v === '缺' ? 'warn' : '') +
                   '">' +
                   (bank && s.hot.includes(i) && k === 3

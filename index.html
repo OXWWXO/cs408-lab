@@ -9,6 +9,11 @@
     <link rel="stylesheet" href="style.css" />
     <script defer src="core.js"></script>
     <script defer src="guide.js"></script>
+    <script defer src="pipeline.js"></script>
+    <script defer src="architecture.js"></script>
+    <script defer src="ds.js"></script>
+    <script defer src="os.js"></script>
+    <script defer src="net.js"></script>
     <script defer src="labs.js"></script>
     <script defer src="visual.js"></script>
     <script defer src="ui.js"></script>
@@ -71,6 +76,7 @@
           </button>
         </div>
         <p id="summary"></p>
+        <div id="scenarios"></div>
         <div class="columns">
           <section class="card player" id="player">
             <div class="bar">
@@ -85,6 +91,7 @@
             <div class="scene">
               <div id="legend"></div>
               <div id="canvas"></div>
+              <div id="reason"></div>
             </div>
             <p id="caption" aria-live="polite"></p>
             <div class="transport">
@@ -147,6 +154,8 @@
             </section>
           </div>
         </div>
+        <section id="analysis" class="card"></section>
+        <section id="lesson" class="card"></section>
         <div id="study"></div>
       </div>
       <div id="library" hidden></div>

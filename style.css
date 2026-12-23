@@ -1776,3 +1776,386 @@ textarea {
     font-size: 12px;
   }
 }
+/* Worked examples and trace annotations */
+#scenarios {
+  display: flex;
+  align-items: baseline;
+  gap: 15px;
+  margin: -6px 0 18px;
+}
+#scenarios > span {
+  flex-shrink: 0;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--body);
+}
+.caseButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.caseButtons button {
+  padding: 5px 12px;
+  font-size: 13px;
+  background: var(--paper);
+  border: 1px solid var(--strong);
+  color: var(--body);
+  border-radius: 20px;
+  white-space: normal;
+}
+.caseButtons button:hover,
+.caseButtons button[aria-pressed='true'] {
+  background: var(--pale);
+  color: var(--darkblue);
+  border-color: var(--ring);
+  font-weight: 600;
+}
+.caseButtons button[aria-pressed='true']:before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+.advanced {
+  width: 100%;
+  margin-top: 2px;
+}
+.advanced summary {
+  font-size: 13px;
+  color: var(--blue);
+  padding: 8px 0 0;
+}
+.advanced > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 0 0;
+}
+.advanced label {
+  min-width: 0;
+}
+#reason {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  background: var(--pale);
+  border-radius: 10px;
+  padding: 11px 14px;
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--body);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+#reason b {
+  color: var(--darkblue);
+  flex: none;
+  max-width: 38%;
+}
+#analysis,
+#lesson {
+  padding: 0 22px 18px;
+  margin-top: 18px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+#analysis .bar,
+#lesson .bar {
+  padding-inline: 0;
+}
+#analysis .bar button {
+  margin-left: auto;
+}
+#analysis p,
+#lesson p,
+#analysis li {
+  color: var(--body);
+}
+#analysis h3,
+#lesson h3 {
+  color: var(--darkblue);
+  font-size: 14px;
+  margin: 12px 0 6px;
+}
+#lesson h3 {
+  margin: 0 0 4px;
+}
+#lesson details,
+#analysis details {
+  margin-top: 12px;
+}
+#stepNotes {
+  border-top: 1px solid var(--edge);
+}
+#stepNotes ul {
+  padding-left: 22px;
+  margin: 6px 0;
+}
+#stepNotes li::marker {
+  color: var(--blue);
+}
+#compare .gridscroll {
+  margin: 14px auto;
+}
+#compare td,
+#compare th {
+  padding: 7px 10px;
+}
+.guideGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+}
+.guideGrid > div + div {
+  border-left: 1px solid var(--edge);
+  padding-left: 26px;
+}
+.writes {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+.writes span {
+  border-radius: 6px;
+  background: var(--field);
+  border: 1px solid var(--edge);
+  padding: 3px 9px;
+  font: 13px/1.8 var(--mono);
+}
+.plot .lost {
+  stroke: var(--red);
+  stroke-dasharray: 8 4;
+}
+.plot .cross {
+  font-size: 30px;
+  fill: var(--red);
+}
+.plot .longmsg {
+  font: 600 12px var(--mono);
+}
+[data-lab='pipeline'] #fields textarea {
+  font: 14px/1.5 var(--mono);
+  min-height: 124px;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+[data-lab='pipeline'] .gridscroll {
+  max-height: 355px;
+}
+[data-lab='pipeline'] .gridscroll td:first-child {
+  font: 600 13px var(--mono);
+  text-align: left;
+  padding: 10px 12px;
+  color: var(--body);
+  border-right: 1px solid var(--edge);
+  max-width: min(230px, 43cqw);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+[data-lab='pipeline'] #canvas td:first-child,
+[data-lab='pipeline'] #canvas th:first-child {
+  min-width: min(192px, 43cqw);
+  width: min(192px, 43cqw);
+}
+[data-lab='pipeline'] #canvas td:not(:first-child),
+[data-lab='pipeline'] #canvas th:not(:first-child) {
+  min-width: 43px;
+  max-width: 60px;
+  font-size: 13px;
+}
+[data-cycle] {
+  cursor: pointer;
+}
+[data-cycle]:hover {
+  background: var(--ring);
+}
+[data-lab='pipeline'] .flushed td:first-child {
+  color: var(--red);
+  text-decoration: line-through;
+}
+[data-lab='pipeline'] .flushed .phase {
+  background: #be4661;
+}
+[data-lab='pipeline'] .phase {
+  font-size: 13px;
+}
+[data-lab='pipeline'] #legend span:nth-child(3):before {
+  background: #be4661;
+  border: none;
+}
+[data-lab='pipeline'] .bar #metric {
+  white-space: nowrap;
+}
+#caption,
+.focus #caption {
+  display: none;
+}
+#canvas .stripname {
+  max-width: 38%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#fields select {
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+#fields label {
+  overflow-wrap: anywhere;
+}
+#history button > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 821px) {
+  .player {
+    min-height: clamp(515px, 61vh, 680px);
+    align-self: start;
+  }
+  .player:not(.focus .player) {
+    position: sticky;
+    top: calc(var(--top) + 12px);
+  }
+  .inspector {
+    gap: 15px;
+  }
+  .steps {
+    min-height: 235px;
+  }
+  [data-lab='pipeline'] .steps {
+    min-height: 215px;
+  }
+  [data-lab='pipeline'] #canvas {
+    gap: 10px;
+  }
+  .scene {
+    padding-bottom: 16px;
+  }
+  .transport {
+    padding-block: 13px 16px;
+  }
+  .treeview .plot {
+    max-height: 32vh;
+  }
+  #canvas {
+    gap: 14px;
+  }
+}
+@media (max-width: 820px) {
+  #scenarios {
+    display: block;
+  }
+  .caseButtons {
+    margin-top: 8px;
+  }
+  .guideGrid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  .guideGrid > div + div {
+    border: 0;
+    padding: 0;
+  }
+  #analysis,
+  #lesson {
+    padding-inline: 16px;
+  }
+  #reason {
+    flex-direction: column;
+    gap: 4px;
+  }
+  #reason b,
+  #canvas .stripname {
+    max-width: 100%;
+  }
+}
+@media (max-width: 620px) {
+  .caseButtons {
+    gap: 5px;
+  }
+  .caseButtons button {
+    padding: 4px 9px;
+    font-size: 12px;
+  }
+  [data-lab='pipeline'] #canvas td:first-child {
+    font-size: 12px;
+  }
+  #analysis .bar {
+    height: auto;
+    min-height: 56px;
+  }
+  #analysis h2 {
+    font-size: 14px;
+  }
+  .bar {
+    gap: 5px;
+  }
+  h2 {
+    font-size: 15px;
+  }
+  #metric {
+    max-width: 42%;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+}
+@media (min-width: 821px) and (max-height: 830px) {
+  .player {
+    min-height: 485px;
+  }
+  .scene {
+    padding: 8px 14px 12px;
+  }
+  .transport {
+    padding: 10px 18px 12px;
+  }
+  .treeview .plot {
+    max-height: 28vh;
+  }
+  #reason {
+    margin-top: 9px;
+    padding: 8px 11px;
+  }
+}
+#analysis {
+  scroll-margin-top: calc(var(--top) + 12px);
+}
+#readStep {
+  color: var(--darkblue);
+  font-weight: 600;
+  font-size: 13px;
+  gap: 4px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+#readStep .icon {
+  width: 14px;
+  height: 14px;
+}
+#reason > span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+[data-lab='pipeline'] #fields textarea {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+@media (max-width: 620px) {
+  #reason {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  #reason > b {
+    max-width: none;
+  }
+  #reason > span {
+    grid-row: 2;
+    grid-column: span 2;
+  }
+  #readStep {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}

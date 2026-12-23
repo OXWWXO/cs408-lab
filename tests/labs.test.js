@@ -71,7 +71,16 @@ test('补码、浮点、流水线和 Cache', () => {
   assert.match(end('add', 127, 1).note, /CF = 0，OF = 1/);
   assert.match(end('add', -2, 3).note, /CF = 1，OF = 0/);
   assert.match(end('float', '1.5').note, /1.5，尾数字段的整数值为 4194304/);
-  assert.equal(run('pipeline', 5, '无相关').length, 9);
+  assert.equal(
+    run(
+      'pipeline',
+      'NOP;NOP;NOP;NOP;NOP',
+      ...lab('pipeline')
+        .fields.slice(1)
+        .map((f) => f[1]),
+    ).length,
+    9,
+  );
   assert.equal(run('pipeline').length, 10);
   assert.equal(end('cache', '0 64 0', '两路组相联').hits, 1);
   assert.equal(end('cache', '0 64 0', '直接映射').hits, 0);
@@ -113,7 +122,13 @@ test('无效输入被拒绝', () => {
     assert.throws(() => run(...args));
 });
 test('有停顿时每条指令恰好经历五级，停顿拍不再取新指令', () => {
-  const { rows } = end('pipeline', 8, '加载后立即使用');
+  const { rows } = end(
+    'pipeline',
+    lab('pipeline').fields[0][1] + ';NOP;NOP;NOP',
+    ...lab('pipeline')
+      .fields.slice(1)
+      .map((f) => f[1]),
+  );
   for (const row of rows)
     assert.deepEqual(
       row.slice(1).filter((x) => x && x !== '停'),
