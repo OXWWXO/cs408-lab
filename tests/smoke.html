@@ -1,16 +1,93 @@
-<!doctype html><meta charset="utf-8"><title>CS408 Lab UI smoke</title>
-<iframe src="../index.html" title="被测实验台"></iframe><pre id="result">PENDING</pre>
-<script>
-const frame=document.querySelector('iframe');
-frame.onload=()=>{const d=frame.contentDocument;const id=x=>d.getElementById(x);let n=0;
- const ok=x=>{if(!x)throw Error('检查项 '+(n+1)+' 失败');n++;};
- try{
- ok(id('heapstate').textContent==='初始数组');id('next').click();ok(id('heapstate').textContent==='开始下沉');id('last').click();ok(id('heapcount').textContent.includes('交换 6 次'));
- id('heapinput').value='abc';id('heapform').requestSubmit();ok(id('heaperror').textContent.length>0&&id('tree').closest('.board').hidden);
- d.querySelector('[data-go=bank]').click();ok(!id('bank').hidden&&id('heap').hidden);id('bankrows').querySelector('button:not(:disabled)').click();ok(id('work').textContent==='Work = [5, 3, 2]');id('undo').click();ok(id('work').textContent==='Work = [3, 3, 2]');id('auto').click();ok(id('banknote').textContent.includes('安全序列')&&id('work').textContent.includes('10, 5, 7'));
- d.querySelector('[data-go=ip]').click();ok(!id('ip').hidden);ok(id('iprows').children.length===3);id('refrag').click();ok(id('iprows').lastElementChild.cells[4].textContent==='335'&&id('iprows').lastElementChild.cells[5].textContent==='1');
- id('offset').value=0;id('mf').checked=false;id('df').checked=true;id('ipform').requestSubmit();ok(id('ipstate').textContent.includes('禁止分片')&&!id('iprows').children.length);
- document.getElementById('result').textContent='PASS '+n;
- }catch(e){document.getElementById('result').textContent='FAIL: '+e.message;}
-};
-</script>
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <link rel="icon" href="../brand.svg" />
+  <title>408 Lab 交互回归</title>
+  <pre id="result">PENDING</pre>
+  <iframe title="被测实验台" width="1280" height="800"></iframe>
+  <script src="../core.js"></script>
+  <script src="../labs.js"></script>
+  <script>
+    const frame = document.querySelector('iframe'),
+      result = document.querySelector('pre');
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    frame.onload = async () => {
+      let count = 0;
+      const w = frame.contentWindow,
+        d = frame.contentDocument,
+        id = (k) => d.getElementById(k),
+        one = (q) => d.querySelector(q);
+      function ok(v, label) {
+        if (!v) throw Error(w.location.hash + ' ' + label);
+        count++;
+      }
+      async function go(hash) {
+        if (w.location.hash === '#' + hash) return;
+        const changed = new Promise((resolve) => w.addEventListener('hashchange', resolve, { once: true }));
+        w.location.hash = hash;
+        await changed;
+      }
+      try {
+        for (const width of [1280, 390]) {
+          frame.width = width;
+          await wait(50);
+          for (const lab of experiments) {
+            await go(lab.id);
+            ok(id('title').textContent === lab.name, lab.name);
+            ok(id('canvas').childElementCount > 0 && !id('error').textContent, '初始画面');
+            ok(d.documentElement.scrollWidth <= width, '页面横向溢出');
+            id('last').click();
+            ok(id('next').disabled && id('canvas').childElementCount, '末步');
+            id('prev').click();
+            ok(!id('next').disabled, '回退');
+            id('reset').click();
+            ok(id('seek').value === '0', '重置');
+          }
+        }
+        await go('heap');
+        one('#fields textarea').value = '1 2 3 4 5 6 7 8';
+        id('form').requestSubmit();
+        id('last').click();
+        ok(id('metric').textContent === '交换 6 次', '建堆');
+        one('#fields textarea').value = 'abc';
+        id('form').requestSubmit();
+        ok(id('error').textContent, '错误提示');
+        id('defaults').click();
+        id('speed').value = '3';
+        id('play').click();
+        await wait(660);
+        id('play').click();
+        ok(+id('seek').value > 0, '播放');
+        await go('bank');
+        one('[data-pick="3"]').click();
+        ok(one('.route').textContent.includes('5, 4, 3'), '选择进程');
+        id('prev').click();
+        ok(one('.route').textContent.includes('3, 3, 2'), '撤销');
+        id('last').click();
+        ok(one('.route').textContent.includes('10, 5, 7'), '完成');
+        await go('ip');
+        id('example').click();
+        id('last').click();
+        ok(one('tbody tr:last-child td:nth-child(5)').textContent === '335', '再分片');
+        id('search').click();
+        id('query').value = 'LRU';
+        id('query').dispatchEvent(new Event('input'));
+        ok(one('#results a[href="#page"]'), '搜索');
+        id('close').click();
+        id('favorite').click();
+        await go('saved');
+        ok(one('#library a[href="#ip"]'), '收藏');
+        await go('ip');
+        id('favorite').click();
+        one('[data-answer="0"]').click();
+        ok(one('.quiz .correct'), '自测');
+        await go('map');
+        ok(d.querySelectorAll('.chapter').length === 24, '章节数');
+        result.textContent = 'PASS ' + count;
+      } catch (e) {
+        result.textContent = 'FAIL ' + count + ' ' + e.message;
+      }
+    };
+    frame.src = '../index.html?smoke#heap';
+  </script>
+</html>

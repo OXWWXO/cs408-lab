@@ -1,43 +1,709 @@
 'use strict';
 (() => {
-  const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)];
-  const el=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
-  const set=(id,v)=>{$(id).textContent=v;}, fmt=v=>'['+v.join(', ')+']';
-  all('[data-go]').forEach(btn=>btn.onclick=()=>{all('[data-go]').forEach(b=>{const active=b===btn;b.setAttribute('aria-pressed',String(active));$(b.dataset.go).hidden=!active;});});
-  function wire(id,run,fail) {
-    const f=$(id+'form'), err=id+'error';
-    function exec(){try {run();set(err,'');} catch(e) {set(err,e.message);fail();}}
-    f.onsubmit=e=>{e.preventDefault();exec();};
-    exec();return exec;
+  const $ = (id) => document.getElementById(id),
+    $$ = (s) => [...document.querySelectorAll(s)],
+    esc = Visual.esc;
+  const paths = {
+    box: 'M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5',
+    map: 'M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3ZM9 2v17m6-14v17',
+    bookmark: 'M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5Z',
+    search: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
+    moon: 'M20.6 14.3A9 9 0 0 1 9.7 3.4a9 9 0 1 0 10.9 10.9Z',
+    sun: 'M16 12a4 4 0 1 0-8 0 4 4 0 0 0 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+    left: 'M15 5l-7 7 7 7',
+    right: 'M9 5l7 7-7 7',
+    down: 'M5 9l7 7 7-7',
+    menu: 'M3 5h18M3 12h18M3 19h18',
+    s0: 'M9 2h6v6H9zM2 16h6v6H2zM16 16h6v6h-6zM12 8v4M5 16v-4h14v4',
+    s1: 'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
+    s2: 'M2 4h20v13H2zM12 17v4m-5 0h10M6 9l2 2-2 2m5 0h4',
+    s3: 'M22 12a10 10 0 1 0-20 0 10 10 0 0 0 20 0ZM2 12h20M12 2q-9 10 0 20 9-10 0-20Z',
+    activity: 'M2 12h5l3-9 4 18 3-9h5',
+    max: 'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+    close: 'M5 5l14 14M5 19 19 5',
+    sliders:
+      'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0Zm6 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z',
+    reset: 'M3 4v6h6M3 10a9 9 0 1 1 2 9',
+    refresh: 'M3 4v6h6M3 10a9 9 0 0 1 16-4m2 14v-6h-6m6 0a9 9 0 0 1-16 4',
+    prev: 'M5 5v14M19 5 9 12l10 7Z',
+    next: 'M19 5v14M5 5l10 7-10 7Z',
+    play: 'M6 4l14 8-14 8Z',
+    pause: 'M6 4h3v16H6zM15 4h3v16h-3z',
+    route:
+      'M8 5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM21 19a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM8 5h9a3.5 3.5 0 0 1 0 7H7a3.5 3.5 0 0 0 0 7h9',
+    end: 'M4 12h16m-6-6 6 6-6 6',
+    dice: 'M4 3h16q1 0 1 1v16q0 1-1 1H4q-1 0-1-1V4q0-1 1-1ZM8 8h.2M12 12h.2M16 16h.2',
+    check: 'M4 12l5 5L20 6',
+    book: 'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
+    pen: 'M4 16 16 4l4 4L8 20l-5 1zM14 6l4 4',
+  };
+  function icon(key) {
+    return (
+      '<svg class="icon ' +
+      key +
+      '" viewBox="0 0 24 24" aria-hidden="true"><path d="' +
+      paths[key] +
+      '"/></svg>'
+    );
   }
-  let steps=[],step=0;
-  function drawHeap() {
-    const s=steps[step];set('heapstate',s.kind);set('heapcount','第 '+(step+1)+' / '+steps.length+' 步 · 交换 '+s.swaps+' 次');
-    set('heapnote',s.note); const tree=$('tree');tree.replaceChildren();let i=0,level=0;
-    while(i<s.array.length){const row=el('div');row.className='level';const k=2**level++;row.style.setProperty('--slots',k);
-      for(let j=0;j<k && i<s.array.length;j++,i++){const box=el('span');box.className='node'+(s.hot.includes(i)?' hot':'');box.append(el('strong',s.array[i]),el('small','#'+i));row.append(box);}tree.append(row);}
-    $('prev').disabled=step===0;$('next').disabled=$('last').disabled=step===steps.length-1;
+  $$('[data-icon]').forEach((e) => (e.innerHTML = icon(e.dataset.icon)));
+  const testing = location.search === '?smoke';
+  const read = (key, fallback) => {
+    if (testing) return fallback;
+    try {
+      return JSON.parse(localStorage.getItem('cs408-' + key)) ?? fallback;
+    } catch {
+      return fallback;
+    }
+  };
+  function save(key, v) {
+    if (testing) return;
+    try {
+      localStorage.setItem('cs408-' + key, JSON.stringify(v));
+    } catch {}
   }
-  wire('heap',()=>{steps=Lab408.heap(Lab408.numbers($('heapinput').value,'数组',-999,999,31));step=0;drawHeap();$('tree').closest('.board').hidden=false;},()=>{$('tree').closest('.board').hidden=true;});
-  $('prev').onclick=()=>{if(step>0){step--;drawHeap();}};$('next').onclick=()=>{if(step<steps.length-1){step++;drawHeap();}};$('last').onclick=()=>{step=steps.length-1;drawHeap();};
-  let avail,alloc,max,seq=[];
-  function drawBank(){
-    const s=Lab408.bank(avail,alloc,max,seq);set('work','Work = '+fmt(s.work));set('sequence',seq.length?'序列：'+seq.map(i=>'P'+i).join(' → '):'尚未选择进程');
-    const body=$('bankrows'); body.replaceChildren();
-    alloc.forEach((row,i)=>{const tr=el('tr');tr.append(el('th','P'+i),el('td',fmt(s.need[i])),el('td',fmt(row)));const td=el('td');
-      const ok=s.eligible.includes(i), picked=seq.includes(i), btn=el('button',picked?'已完成':ok?'选 P'+i:'资源不足');btn.disabled=!ok;
-      btn.onclick=()=>{seq.push(i);drawBank();const dest=$('bankrows').querySelector('button:not(:disabled)')||$('undo');dest.focus();};td.append(btn);tr.append(td);body.append(tr);});
-    set('banknote',s.complete?'找到一条安全序列。最终 Work 等于系统资源总量 '+fmt(s.total)+'。':s.unsafe?'没有可继续的进程：这组输入不安全，但不能据此断定已经死锁。':'可选：'+s.eligible.map(i=>'P'+i).join('、')+'。模拟完成一个进程后，Work 增加它原先占有的 Allocation。');
-    $('undo').disabled=!seq.length;$('auto').disabled=s.complete||s.unsafe;return s;
+  let dark = read('dark', false),
+    stars = read('stars', []),
+    completed = read('done', []),
+    answers = read('answers', {});
+  function theme() {
+    document.documentElement.classList.toggle('dark', dark);
+    $('theme').innerHTML = icon(dark ? 'sun' : 'moon');
   }
-  const rows=(id)=>$(id).value.trim().split(/\r?\n/).map((line,i)=>Lab408.numbers(line,'第 '+(i+1)+' 行',0,999,5));
-  wire('bank',()=>{const a=Lab408.numbers($('avail').value,'Available',0,999,5),b=rows('alloc'),c=rows('max');Lab408.bank(a,b,c);[avail,alloc,max,seq]=[a,b,c,[]];drawBank();$('work').closest('.board').hidden=false;},()=>{$('work').closest('.board').hidden=true;});
-  $('undo').onclick=()=>{seq.pop();drawBank();};$('auto').onclick=()=>{let s=Lab408.bank(avail,alloc,max,seq);while(s.eligible.length){seq.push(s.eligible[0]);s=Lab408.bank(avail,alloc,max,seq);}drawBank();};
-  const calc=wire('ip',()=>{const [p,m,h,b]=['payload','mtu','header','offset'].map(id=>Number($(id).value));
-    const r=Lab408.fragment(p,m,h,b,$('mf').checked,$('df').checked);
-    set('ipstate',r.blocked?'禁止分片 · 无法转发':r.rows.length===1?'可直接转发，无需分片':'输出 '+r.rows.length+' 个分片');
-    set('ipnote',r.blocked?'数据报总长 '+(p+h)+' 大于 MTU '+m+'，且 DF=1。路由器丢弃该报并通常返回 ICMP「需要分片」。':r.rows.length===1?'输入总长不超过 MTU，保留原片偏移与 MF。':'满载非末片载荷 = ⌊('+m+' − '+h+') / 8⌋ × 8 = '+r.stride+'。输出片偏移 = 输入片偏移 + 本片前已拆分载荷 / 8。');
-    const body=$('iprows');body.replaceChildren();const frag=document.createDocumentFragment();r.rows.forEach((x,i)=>{const row=el('tr');[i+1,x.start+'–'+x.end,x.size,x.length,x.offset,Number(x.mf)].forEach((v,k)=>row.append(el(k===0?'th':'td',v)));frag.append(row);});body.append(frag);$('ipstate').closest('.board').hidden=false;
-  },()=>{$('ipstate').closest('.board').hidden=true;});
-  $('refrag').onclick=()=>{[['payload',1480],['mtu',620],['header',20],['offset',185]].forEach(([k,v])=>$(k).value=v);$('mf').checked=true;$('df').checked=false;calc();};
+  theme();
+  $('theme').onclick = () => {
+    dark = !dark;
+    theme();
+    save('dark', dark);
+  };
+  const course = (l) => chapters[l.chapter].subject,
+    find = (id) => experiments.find((l) => l.id === id),
+    byChapter = (k) => experiments.filter((l) => l.chapter === k);
+  let current = find('heap'),
+    frames = [],
+    idx = 0,
+    timer = null,
+    expanded = 0,
+    view = 'home',
+    filter = -1;
+  const params = {};
+  function progress() {
+    $('progress').innerHTML =
+      '<div>学习进度 <strong>' +
+      completed.length +
+      ' / ' +
+      experiments.length +
+      '</strong></div><div class="meter"><div style="width:' +
+      (100 * completed.length) / experiments.length +
+      '%"></div></div>';
+  }
+  function sidebar() {
+    $('count').textContent = experiments.length + ' 项';
+    $('courses').innerHTML = subjects
+      .map((name, j) => {
+        const active = expanded === j;
+        return (
+          '<button class="course c' +
+          j +
+          '" data-course="' +
+          j +
+          '" aria-expanded="' +
+          active +
+          '"><i>' +
+          icon('s' + j) +
+          '</i>' +
+          name +
+          icon(active ? 'down' : 'right') +
+          '</button>' +
+          (active
+            ? '<div class="links">' +
+              experiments
+                .filter((l) => course(l) === j)
+                .map(
+                  (l) =>
+                    '<a href="#' +
+                    l.id +
+                    '" class="' +
+                    (view === 'home' && l === current ? 'selected' : '') +
+                    '">' +
+                    l.name +
+                    (completed.includes(l.id) ? icon('check') : '') +
+                    '</a>',
+                )
+                .join('') +
+              '</div>'
+            : '')
+        );
+      })
+      .join('');
+    $$('.course').forEach(
+      (e) =>
+        (e.onclick = () => {
+          expanded = expanded === +e.dataset.course ? -1 : +e.dataset.course;
+          sidebar();
+        }),
+    );
+    progress();
+  }
+  function fields() {
+    const values = params[current.id] || current.fields.map((f) => f[1]);
+    $('fields').innerHTML = current.fields
+      .map(([label, , type, max], i) => {
+        const v = esc(values[i]);
+        return (
+          '<label>' +
+          label +
+          (Array.isArray(type)
+            ? '<select>' +
+              type.map((x) => '<option ' + (x === v ? 'selected' : '') + '>' + x + '</option>').join('') +
+              '</select>'
+            : type === 'matrix' || (current.id === 'heap' && i === 0)
+              ? '<textarea required maxlength="500" rows="' +
+                (type === 'matrix' ? 5 : 2) +
+                '">' +
+                v +
+                '</textarea>'
+              : '<input required maxlength="500" ' +
+                (typeof type === 'number'
+                  ? 'type="number" min="' + type + '" max="' + max + '"'
+                  : 'type="text"') +
+                ' value="' +
+                v +
+                '">') +
+          '</label>'
+        );
+      })
+      .join('');
+    const sample = {
+      heap: '随机生成',
+      tree: '随机生成',
+      sort: '随机生成',
+      binary: '随机生成',
+      ip: '试试再分片',
+      graph: '随机边权',
+      page: '随机生成',
+      cache: '随机生成',
+      disk: '随机生成',
+      add: '随机生成',
+    };
+    $('example').hidden = !sample[current.id];
+    $('example').innerHTML = icon('dice') + (sample[current.id] || '');
+  }
+  function values() {
+    return $$('#fields input,#fields textarea,#fields select').map((e) => e.value);
+  }
+  function run(v = values(), start = 0) {
+    pause();
+    try {
+      const result = current.run(v);
+      frames = result;
+      params[current.id] = v;
+      idx = Math.min(start, frames.length - 1);
+      $('error').textContent = '';
+      draw();
+    } catch (e) {
+      $('error').textContent = e.message + ' 当前保留上次演示。';
+    }
+  }
+  $('form').oninput = () => {
+    $('error').textContent = '';
+    pause();
+  };
+  $('form').onsubmit = (e) => {
+    e.preventDefault();
+    run();
+  };
+  $('defaults').onclick = () => {
+    delete params[current.id];
+    fields();
+    run();
+  };
+  $('example').onclick = () => {
+    const id = current.id,
+      v = values(),
+      random = (n, max = 90) => Array.from({ length: n }, () => Math.floor(Math.random() * max) + 1);
+    if (id === 'ip') v.splice(0, 6, 1480, 620, 20, 185, '1', '0');
+    else if (id === 'graph') v[2] = random(8, 12).join(' ');
+    else if (id === 'add') v.splice(0, 2, ...random(2, 256).map((x) => x - 129));
+    else {
+      const x = random(
+        id === 'heap' ? 15 : id === 'page' ? 13 : 9,
+        id === 'page' ? 6 : id === 'disk' ? 199 : 90,
+      );
+      if (id === 'binary') {
+        x.sort((a, b) => a - b);
+        v[1] = x[6];
+      }
+      v[0] = x.join(' ');
+    }
+    $$('#fields input,#fields textarea,#fields select').forEach((e, i) => (e.value = v[i]));
+    run();
+  };
+  function controls() {
+    $('play').innerHTML =
+      icon(timer ? 'pause' : 'play') + (timer ? '暂停' : idx === frames.length - 1 ? '重播' : '播放');
+    $('play').disabled = frames.length < 2;
+    $('prev').disabled = idx === 0;
+    $('next').disabled = $('last').disabled = idx === frames.length - 1;
+    $('seek').max = frames.length - 1;
+    $('seek').value = idx;
+    $('seek').style.setProperty('--pos', (100 * idx) / (frames.length - 1 || 1) + '%');
+    $('step').textContent = idx + 1 + ' / ' + frames.length;
+  }
+  function pause() {
+    clearInterval(timer);
+    timer = null;
+    if (frames.length) controls();
+  }
+  function play() {
+    if (timer) return pause();
+    if (frames.length <= 1) return;
+    if (idx === frames.length - 1) {
+      idx = 0;
+      draw();
+    }
+    timer = setInterval(() => {
+      idx++;
+      if (idx === frames.length - 1) pause();
+      draw(true);
+    }, 1350 / +speed.value);
+    controls();
+  }
+  const speed = $('speed');
+  speed.onchange = () => {
+    if (timer) {
+      pause();
+      play();
+    }
+  };
+  function jump(i) {
+    pause();
+    idx = Math.max(0, Math.min(frames.length - 1, i));
+    draw(true);
+  }
+  $('play').onclick = play;
+  $('next').onclick = () => jump(idx + 1);
+  $('prev').onclick = () => jump(idx - 1);
+  $('reset').onclick = () => jump(0);
+  $('last').onclick = () => jump(frames.length - 1);
+  $('seek').oninput = (e) => jump(+e.target.value);
+  function draw(animate = false) {
+    const s = frames[idx],
+      canvas = $('canvas');
+    const forward = Number(canvas.dataset.index) === idx - 1;
+    canvas.dataset.index = idx;
+    const legend = {
+      heap: ['当前结点', '较大孩子', '其他结点'],
+      tree: ['当前访问', '已经访问', '未访问'],
+      graph: ['当前顶点', '已访问', '未访问'],
+      tcp: ['客户端发送', '服务端发送'],
+      page: ['当前访问', '缺页'],
+      pipeline: ['当前周期', '暂停'],
+    };
+    $('legend').innerHTML = (legend[current.id] || []).map((x) => '<span>' + x + '</span>').join('');
+    $('metric').textContent = s.metric || '';
+    const oldBars = $$('.bars b').map((e) => e.getBoundingClientRect());
+    const old = $$('[data-point]').map((e) => e.getBoundingClientRect());
+    canvas.innerHTML = Visual.render(s);
+    if (animate && forward && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (s.type === 'bars') {
+        const used = new Set();
+        $$('.bars b').forEach((e, i) => {
+          const before = frames[idx - 1]?.values;
+          const j = before?.findIndex((x, k) => x === s.values[i] && !used.has(k));
+          if (j >= 0 && oldBars[j]) {
+            used.add(j);
+            e.animate(
+              [
+                { transform: 'translateX(' + (oldBars[j].left - e.getBoundingClientRect().left) + 'px)' },
+                { transform: 'translateX(0)' },
+              ],
+              { duration: 330, easing: 'ease-out' },
+            );
+          }
+        });
+      } else if (s.type === 'tree' && s.title === '交换') {
+        const a = s.hot[0],
+          b = s.mark[0];
+        for (const [i, j] of [
+          [a, b],
+          [b, a],
+        ]) {
+          const el = canvas.querySelector('[data-point="' + i + '"]');
+          if (!el || !old[j]) continue;
+          const r = el.getBoundingClientRect(),
+            scale = el.getScreenCTM().a;
+          el.animate(
+            [
+              {
+                transform: 'translate(' + (old[j].x - r.x) / scale + 'px,' + (old[j].y - r.y) / scale + 'px)',
+              },
+              { transform: 'translate(0,0)' },
+            ],
+            { duration: 360, easing: 'ease-out' },
+          );
+        }
+      } else
+        canvas
+          .querySelectorAll('.hot,.marked,.point:last-of-type')
+          .forEach((e) => e.animate([{ opacity: 0.48 }, { opacity: 1 }], { duration: 240 }));
+    }
+    const grid = canvas.querySelector('.gridscroll'),
+      col = grid?.querySelector('th.hot');
+    if (col) grid.scrollLeft = col.offsetLeft - grid.clientWidth / 2;
+    if (grid && s.fraction) grid.scrollTop = grid.scrollHeight;
+    const seg = canvas.querySelector('.segments');
+    if (seg) seg.scrollLeft = seg.scrollWidth;
+    $$('[data-pick]').forEach(
+      (b) =>
+        (b.onclick = () => {
+          const v = [...params.bank];
+          v[3] = [...s.seq, +b.dataset.pick].join(' ');
+          run(v, idx + 1);
+          fields();
+        }),
+    );
+    const history = $('history');
+    history.innerHTML = frames
+      .map(
+        (f, j) =>
+          '<button data-j="' +
+          j +
+          '" class="' +
+          (idx === j ? 'now' : j < idx ? 'past' : '') +
+          '"><span>' +
+          (j < idx ? icon('check') : j + 1) +
+          '</span><div>' +
+          esc(f.title) +
+          (idx === j ? '<p>' + esc(f.note) + '</p>' : '') +
+          '</div></button>',
+      )
+      .join('');
+    const now = history.querySelector('.now');
+    history.scrollTop = Math.max(0, now.offsetTop - 45);
+    $('canvas').setAttribute('aria-label', s.title + '。' + s.note);
+    $('caption').textContent = s.note;
+    for (const wrap of $$('.stripscroll,.treeview')) {
+      const el = wrap.querySelector('.hot');
+      if (el && wrap.scrollWidth > wrap.clientWidth)
+        wrap.scrollLeft +=
+          el.getBoundingClientRect().left - wrap.getBoundingClientRect().left - wrap.clientWidth / 2;
+    }
+    if (idx === frames.length - 1 && !completed.includes(current.id)) {
+      completed.push(current.id);
+      save('done', completed);
+      sidebar();
+    }
+    controls();
+  }
+  $('history').onclick = (e) => {
+    const b = e.target.closest('[data-j]');
+    if (b) jump(+b.dataset.j);
+  };
+  function focusMode(on) {
+    document.body.classList.toggle('focus', on);
+    $('focus').innerHTML = icon(on ? 'close' : 'max');
+    $('focus').title = on ? '退出放大' : '放大演示';
+    $('focus').setAttribute('aria-label', $('focus').title);
+  }
+  $('focus').onclick = () => focusMode(!document.body.classList.contains('focus'));
+  function star() {
+    const on = stars.includes(current.id);
+    $('favorite').setAttribute('aria-pressed', on);
+    $('favorite').title = on ? '取消收藏' : '收藏实验';
+  }
+  $('favorite').onclick = () => {
+    stars = stars.includes(current.id) ? stars.filter((x) => x !== current.id) : [...stars, current.id];
+    save('stars', stars);
+    star();
+  };
+  const links = (c) =>
+    '<div class="lablinks">' +
+    byChapter(c.id)
+      .map((l) => '<a href="#' + l.id + '">' + icon('play') + l.name + '</a>')
+      .join('') +
+    '</div>';
+  function notes(c, open = false) {
+    return c.notes
+      .map((n, j) => {
+        const [title, info] = n.split('｜');
+        return (
+          '<details ' +
+          (open ||
+          (c.id === current.chapter &&
+            ((j === 0 && current.id !== 'heap') || (current.id === 'heap' && title === '堆')))
+            ? 'open'
+            : '') +
+          '><summary>' +
+          title +
+          icon('down') +
+          '</summary><p>' +
+          info +
+          '</p></details>'
+        );
+      })
+      .join('');
+  }
+  function study() {
+    const c = chapters[current.chapter],
+      ans = answers[c.id];
+    $('study').innerHTML =
+      '<section class="card"><div class="bar"><h2>' +
+      icon('book') +
+      '本章考点</h2><a href="#chapter-' +
+      c.id +
+      '">查看章节 ' +
+      icon('right') +
+      '</a></div>' +
+      notes(c) +
+      '</section>' +
+      '<section class="card quiz"><div class="bar"><h2>' +
+      icon('pen') +
+      '随堂自测</h2><span>单选题</span></div><p>' +
+      c.question +
+      '</p>' +
+      c.options
+        .map(
+          (x, i) =>
+            '<button data-answer="' +
+            i +
+            '" class="' +
+            (ans === i ? (ans === c.answer ? 'correct' : 'wrong') : '') +
+            '"><b>' +
+            'ABC'[i] +
+            '</b>' +
+            x +
+            '</button>',
+        )
+        .join('') +
+      (ans == null
+        ? ''
+        : '<p role="status">' +
+          (ans === c.answer ? '回答正确。' + c.explain : '再试一次。可以展开左侧的本章考点。') +
+          '</p>') +
+      '</section>';
+    $$('[data-answer]').forEach(
+      (e) =>
+        (e.onclick = () => {
+          answers[c.id] = +e.dataset.answer;
+          save('answers', answers);
+          study();
+          $('study').querySelectorAll('button')[answers[c.id]].focus({ preventScroll: true });
+        }),
+    );
+  }
+  function resultLink(l) {
+    return (
+      '<a href="#' +
+      l.id +
+      '">' +
+      icon('s' + course(l)) +
+      '<div><strong>' +
+      l.name +
+      '</strong><small>' +
+      subjects[course(l)] +
+      ' / ' +
+      chapters[l.chapter].name +
+      '</small></div>' +
+      icon('right') +
+      '</a>'
+    );
+  }
+  function library(selected) {
+    const saved = view === 'saved',
+      records = chapters.filter((c) => filter === -1 || filter === c.subject);
+    $('library').innerHTML =
+      '<h1>' +
+      (saved ? '我的收藏' : '知识地图') +
+      '</h1>' +
+      (saved
+        ? '<div class="card matches">' +
+          (experiments
+            .filter((l) => stars.includes(l.id))
+            .map(resultLink)
+            .join('') || '<p>点击实验标题旁的书签，即可在这里找到它。</p>') +
+          '</div>'
+        : '<p>4 门课程 · 24 个章节 · ' +
+          chapters.reduce((n, c) => n + c.notes.length, 0) +
+          ' 条复习笔记</p><div class="filters">' +
+          ['全部', ...subjects]
+            .map(
+              (x, i) =>
+                '<button data-filter="' +
+                (i - 1) +
+                '" class="' +
+                (i - 1 === filter ? 'primary' : 'outline') +
+                '">' +
+                x +
+                '</button>',
+            )
+            .join('') +
+          '</div>' +
+          records
+            .map(
+              (c) =>
+                '<section class="card chapter" id="ch' +
+                c.id +
+                '"><div class="bar"><h2>' +
+                icon('s' + c.subject) +
+                c.name +
+                '</h2><small>' +
+                subjects[c.subject] +
+                '</small></div>' +
+                links(c) +
+                notes(c, c.id === selected) +
+                '</section>',
+            )
+            .join(''));
+    $$('[data-filter]').forEach(
+      (e) =>
+        (e.onclick = () => {
+          filter = +e.dataset.filter;
+          library();
+        }),
+    );
+    if (selected != null) $('ch' + selected)?.scrollIntoView({ block: 'start' });
+  }
+  function route() {
+    pause();
+    focusMode(false);
+    document.body.classList.remove('menu');
+    $('veil').hidden = true;
+    $('finder').close();
+    const hash = location.hash.slice(1),
+      chapter = /^chapter-\d+$/.test(hash) ? chapters[+hash.slice(8)] : null;
+    view = chapter || hash === 'map' ? 'map' : hash === 'saved' ? 'saved' : 'home';
+    $('library').hidden = view === 'home';
+    $('experiment').hidden = view !== 'home';
+    $$('#tabs a').forEach((a) => a.classList.toggle('active', a.id === view));
+    window.scrollTo(0, 0);
+    if (view === 'home') {
+      current = find(hash) || find('heap');
+      expanded = course(current);
+      const c = chapters[current.chapter];
+      document.body.dataset.lab = current.id;
+      $('title').textContent = current.name;
+      $('summary').textContent = current.summary;
+      $('crumb').innerHTML =
+        '<a href="#map">' +
+        subjects[c.subject] +
+        '</a>' +
+        icon('right') +
+        '<a href="#chapter-' +
+        c.id +
+        '">' +
+        c.name +
+        '</a>';
+      fields();
+      run();
+      study();
+      star();
+    } else {
+      filter = chapter?.subject ?? -1;
+      library(chapter?.id);
+    }
+    $('home').href = '#' + current.id;
+    sidebar();
+    document.title =
+      (view === 'home' ? current.name : $('library').querySelector('h1').textContent) + ' · 408 Lab';
+  }
+  window.addEventListener('hashchange', route);
+  $('before').onclick = () =>
+    (location.hash =
+      experiments[(experiments.indexOf(current) + experiments.length - 1) % experiments.length].id);
+  $('after').onclick = () =>
+    (location.hash = experiments[(experiments.indexOf(current) + 1) % experiments.length].id);
+  function menu() {
+    document.body.classList.toggle('menu');
+    $('veil').hidden = !document.body.classList.contains('menu');
+  }
+  $('menu').onclick = $('veil').onclick = menu;
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (a && a.hash === location.hash) {
+      $('finder').close();
+      if (document.body.classList.contains('menu')) menu();
+      if (a.hash.startsWith('#chapter-')) route();
+    }
+  });
+  function search() {
+    const q = $('query').value.trim().toLowerCase(),
+      matches = (x) => x.toLowerCase().includes(q);
+    const labs = experiments.filter((l) =>
+      matches(
+        [l.name, l.id, l.summary, subjects[course(l)], chapters[l.chapter].name, ...l.fields.flat(2)].join(
+          ' ',
+        ),
+      ),
+    );
+    const notes = chapters.flatMap((c) =>
+      c.notes
+        .filter((n) => q && matches(n))
+        .map(
+          (n) =>
+            '<a href="#chapter-' +
+            c.id +
+            '">' +
+            icon('book') +
+            '<div><strong>' +
+            n.split('｜')[0] +
+            '</strong><small>' +
+            c.name +
+            ' · ' +
+            n.split('｜')[1] +
+            '</small></div>' +
+            icon('right') +
+            '</a>',
+        ),
+    );
+    $('results').innerHTML =
+      '<div class="matches">' +
+      (labs.map(resultLink).join('') + notes.join('') || '<p>未找到结果，请换个关键词。</p>') +
+      '</div>';
+    $('results').scrollTop = 0;
+  }
+  $('query').oninput = search;
+  $('query').onkeydown = (e) => {
+    if (e.key === 'Enter') $('results').querySelector('a')?.click();
+  };
+  $('search').onclick = () => {
+    pause();
+    $('query').value = '';
+    search();
+    $('finder').showModal();
+    $('query').focus();
+  };
+  $('close').onclick = () => $('finder').close();
+  $('finder').onclick = (e) => {
+    if (e.target === $('finder')) $('finder').close();
+  };
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      $('search').click();
+      return;
+    }
+    if ($('finder').open) return;
+    if (e.key === 'Escape') {
+      focusMode(false);
+      if (document.body.classList.contains('menu')) menu();
+    }
+    if (
+      view !== 'home' ||
+      e.altKey ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.target.closest('input,textarea,select,summary')
+    )
+      return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      jump(idx + (e.key === 'ArrowRight' ? 1 : -1));
+    }
+    if (e.code === 'Space' && !e.target.closest('button,a')) {
+      e.preventDefault();
+      play();
+    }
+  });
+  route();
 })();
