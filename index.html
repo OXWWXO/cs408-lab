@@ -14,6 +14,16 @@
     <script defer src="ds.js"></script>
     <script defer src="os.js"></script>
     <script defer src="net.js"></script>
+    <script defer src="exams/ds.js"></script>
+    <script defer src="exams/prompts-ds.js"></script>
+    <script defer src="exams/prompts-arch.js"></script>
+    <script defer src="exams/arch.js"></script>
+    <script defer src="exams/os.js"></script>
+    <script defer src="exams/prompts-os.js"></script>
+    <script defer src="exams/net.js"></script>
+    <script defer src="exams/prompts-net.js"></script>
+    <script defer src="exams/runs.js"></script>
+    <script defer src="exam.js"></script>
     <script defer src="labs.js"></script>
     <script defer src="visual.js"></script>
     <script defer src="ui.js"></script>
@@ -34,6 +44,10 @@
         <a id="map" href="#map">
           <i data-icon="map"></i>
           知识地图
+        </a>
+        <a id="exams" href="#exams">
+          <i data-icon="book"></i>
+          历年真题
         </a>
         <a id="saved" href="#saved">
           <i data-icon="bookmark"></i>
@@ -76,6 +90,7 @@
           </button>
         </div>
         <p id="summary"></p>
+        <div id="examRun" hidden></div>
         <div id="scenarios"></div>
         <div class="columns">
           <section class="card player" id="player">
@@ -165,7 +180,7 @@
         <i data-icon="search"></i>
         <input
           type="search"
-          placeholder="输入实验名称、算法或知识点"
+          placeholder="实验、考点或真题编号，如 2024-44"
           id="query"
           autocomplete="off"
           aria-label="搜索内容"

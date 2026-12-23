@@ -147,7 +147,17 @@
   }
   // Match by the complete input vector so a worked answer can never be attached
   // to a customized problem by mistake.
+  let examRun;
   function lessonPanel(v) {
+    const banner = $('examRun');
+    banner.hidden = !examRun;
+    if (examRun) {
+      const same = examRun.run.every((x, i) => String(x).trim() === String(v[i]).trim());
+      banner.innerHTML = `<a href="${examHref(examRun)}">${examRun.year} 年第 ${examRun.number} 题 · 返回解析 →</a>
+        <span>${same ? esc(EXAM_RUN_NOTES[examRun.id] || examRun.title) : '参数已修改，本次推演与真题条件不同。'}</span>
+        ${same ? '' : '<button type="button" class="outline">还原真题参数</button>'}`;
+      if (!same) banner.querySelector('button').onclick = () => loadValues(examRun.run);
+    }
     const lesson = current.lesson;
     if (!lesson) return;
     const index = lesson.cases.findIndex(
@@ -179,7 +189,7 @@
         (current.id === 'pipeline'
           ? '<details><summary>可用指令与初值格式 ' +
             icon('down') +
-            '</summary><p>使用 MIPS 风格的教学指令。R0 恒为 0，R1 至 R31 是 32 位寄存器。未指定的寄存器与内存均为 0。初值用空格分隔，例如 R2=100 M[100]=9。算术按 32 位回绕，SLT、BLT、BGE 使用有符号比较。地址从 0 开始，LW、SW 需要 4 字节对齐。</p><p>算术与逻辑：ADD、SUB、AND、OR、XOR、SLT 的格式为 ADD R3,R1,R2。立即数示例 ADDI R1,R1,-1。访存示例 LW R1,0(R2) 和 SW R1,4(R2)。</p><p>分支：BEQ、BNE、BLT、BGE 后接两个寄存器与标签，例如 BNE R1,R0,loop。标签写成 loop: ADDI R1,R1,-1。支持 J label、JAL label、JR R31 与 NOP。每行一条或用分号分开，最多 24 条静态、48 条动态有效指令。</p><p>每个分支地址独立预测，1 位初态不跳，2 位初态 01，00/01 预测不跳，10/11 预测跳。分支在选定阶段末更新计数器。错误路径展示顺序预取的指令，不执行嵌套推测。停表示前端冻结，× 表示拍末清空。</p></details>'
+            '</summary><p>使用 MIPS 风格的教学指令。R0 恒为 0，R1 至 R31 是 32 位寄存器。未指定的寄存器与内存均为 0。初值用空格分隔，例如 R2=100 M[100]=9。算术按 32 位回绕，SLT、BLT、BGE 使用有符号比较。地址从 0 开始，LW、SW 需要 4 字节对齐。</p><p>算术与逻辑：ADD、SUB、AND、OR、XOR、SLT 的格式为 ADD R3,R1,R2。立即数示例 ADDI R1,R1,-1。SLLI R4,R2,2 将 R2 逻辑左移 2 位写入 R4，移位量为 0～31。访存示例 LW R1,0(R2) 和 SW R1,4(R2)。</p><p>分支：BEQ、BNE、BLT、BGE 后接两个寄存器与标签，例如 BNE R1,R0,loop。标签写成 loop: ADDI R1,R1,-1。支持 J label、JAL label、JR R31 与 NOP。每行一条或用分号分开，最多 24 条静态、48 条动态有效指令。</p><p>每个分支地址独立预测，1 位初态不跳，2 位初态 01，00/01 预测不跳，10/11 预测跳。分支在选定阶段末更新计数器。错误路径展示顺序预取的指令，不执行嵌套推测。停表示前端冻结，× 表示拍末清空。</p></details>'
           : '');
     }
     $('analysis').innerHTML =
@@ -712,7 +722,8 @@
         : '<p role="status">' +
           (ans === c.answer ? '回答正确。' + c.explain : '再试一次。可以展开左侧的本章考点。') +
           '</p>') +
-      '</section>';
+      '</section>' +
+      relatedExams('lab', current.id, icon('book'));
     $$('[data-answer]').forEach(
       (e) =>
         (e.onclick = () => {
@@ -783,6 +794,7 @@
                 '</small></div>' +
                 links(c) +
                 notes(c, c.id === selected) +
+                relatedExams('chapter', c.id, icon('book')) +
                 '</section>',
             )
             .join(''));
@@ -802,8 +814,9 @@
     $('veil').hidden = true;
     $('finder').close();
     const [hash, which, step] = location.hash.slice(1).split('/'),
-      chapter = /^chapter-\d+$/.test(hash) ? chapters[+hash.slice(8)] : null;
-    view = chapter || hash === 'map' ? 'map' : hash === 'saved' ? 'saved' : 'home';
+      chapter = /^chapter-\d+$/.test(hash) ? chapters[+hash.slice(8)] : null,
+      isExam = hash === 'exam' || hash === 'exams';
+    view = isExam ? 'exams' : chapter || hash === 'map' ? 'map' : hash === 'saved' ? 'saved' : 'home';
     $('library').hidden = view === 'home';
     $('experiment').hidden = view !== 'home';
     $$('#tabs a').forEach((a) => a.classList.toggle('active', a.id === view));
@@ -826,11 +839,15 @@
         c.name +
         '</a>';
       const selectedCase = current.lesson?.cases[Number(which) - 1];
+      examRun = which === 'exam' && EXAM_BANK.find(q => q.id === step && q.lab === current.id && q.run);
+      if (examRun) params[current.id] = examRun.run.map(String);
       if (selectedCase) params[current.id] = selectedCase.values.map(String);
       fields();
       run(values(), selectedCase && /^\d+$/.test(step) ? Math.max(0, +step - 1) : 0);
       study();
       star();
+    } else if (view === 'exams') {
+      renderExamLibrary(location.hash.slice(1).split('/'));
     } else {
       filter = chapter?.subject ?? -1;
       library(chapter?.id);
@@ -895,9 +912,15 @@
             '</a>',
         ),
     );
+    const examMatches = !q ? [] : EXAM_BANK.filter((x) =>
+      matches([x.id, x.title, x.subject, x.prompt, ...x.steps].join(' ')),
+    ).slice(0, 12).map((x) =>
+      '<a href="#exam/' + x.year + '/' + x.number + '">' + icon('book') +
+      '<div><strong>' + x.year + ' · 第 ' + x.number + ' 题 · ' + esc(x.title) + '</strong><small>' + x.subject + ' · 真题逐步解析</small></div>' + icon('right') + '</a>',
+    );
     $('results').innerHTML =
       '<div class="matches">' +
-      (labs.map(resultLink).join('') + notes.join('') || '<p>未找到结果，请换个关键词。</p>') +
+      (labs.map(resultLink).join('') + notes.join('') + examMatches.join('') || '<p>未找到结果，请换个关键词。</p>') +
       '</div>';
     $('results').scrollTop = 0;
   }

@@ -81,11 +81,12 @@ const Pipeline = (() => {
         arity(3);
         inst.dst = reg(a);
         inst.src = [reg(b), reg(c)];
-      } else if (op === 'ADDI') {
+      } else if (op === 'ADDI' || op === 'SLLI') {
         arity(3);
         inst.dst = reg(a);
         inst.src = [reg(b)];
         inst.imm = imm(c);
+        if (op === 'SLLI') assert(inst.imm >= 0 && inst.imm < 32, 'SLLI 移位量必须在 0 至 31 之间。');
       } else if (op === 'LW' || op === 'SW') {
         arity(2);
         const m = b.match(/^(-?\d+)\((R\d+)\)$/);
@@ -271,6 +272,7 @@ const Pipeline = (() => {
         next = pc + 1,
         address;
       if (Object.hasOwn(alu, op)) val = alu[op](a, b) | 0;
+      if (op === 'SLLI') val = a << inst.imm;
       if (op === 'ADDI') val = (a + inst.imm) | 0;
       if (inst.memory) {
         busy.set(m, r.id);
@@ -294,7 +296,7 @@ const Pipeline = (() => {
                 op +
                 '（' +
                 values +
-                (op === 'ADDI' ? '，立即数 ' + inst.imm : '') +
+                (op === 'SLLI' ? '，逻辑左移 ' + inst.imm + ' 位' : op === 'ADDI' ? '，立即数 ' + inst.imm : '') +
                 '）得到 ' +
                 val +
                 '。'),

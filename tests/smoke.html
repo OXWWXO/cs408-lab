@@ -120,6 +120,72 @@
         ok(one('.quiz .correct'), '自测');
         await go('map');
         ok(d.querySelectorAll('.chapter').length === 24, '章节数');
+        ok(d.querySelectorAll('.chapter-exams .related-exam-row').length > 0, '章节关联真题');
+        await go('exams');
+        ok(one('.exam-head') && one('.exam-grid .exam-item'), '真题库');
+        ok(one('.exam-count').textContent.includes('470'), '真题总数');
+        await go('exam/2026/47');
+        ok(one('.exam-prompt') && one('.exam-steps section'), '真题详情');
+        ok(one('.exam-related a[href="#tcp/exam/2026-47"]'), 'TCP 真题参数');
+        ok(one('.exam-related a[href="#chapter-22"]'), '传输层章节');
+        ok(d.documentElement.scrollWidth <= 390, '真题页横向溢出');
+        const questions = w.EXAM_BANK;
+        for (const q of questions) {
+          await go('exam/' + q.year + '/' + q.number);
+          ok(one('.exam-detail') && one('.exam-prompt p').textContent.length > 18, q.id + ' 题意');
+          const steps = [...d.querySelectorAll('.exam-steps section')];
+          ok(steps.length >= 3 && steps.every((step) => step.querySelector('p').textContent.trim()), q.id + ' 分步解析');
+          ok(!one('.exam-detail').textContent.includes('undefined') && !one('.exam-detail').textContent.includes('[object Object]'), q.id + ' 页面内容');
+          ok(d.documentElement.scrollWidth <= 390, q.id + ' 手机宽度');
+          ok(!!one('.exam-trace') === !!q.run, q.id + ' 图解入口');
+          if (q.run) {
+            one('.exam-trace summary').click();
+            await wait(12);
+            const range = one('.trace-controls input');
+            ok(one('.trace-plot').childElementCount && one('.trace-text strong'), q.id + ' 图解首帧');
+            one('.trace-controls .primary').click();
+            ok(range.value === '2', q.id + ' 图解前进');
+            one('.trace-controls .outline').click();
+            ok(range.value === '1', q.id + ' 图解后退');
+            range.value = range.max;
+            range.dispatchEvent(new Event('input'));
+            ok(one('.trace-controls .primary').disabled && !one('.trace-plot [data-pick]'), q.id + ' 图解结束');
+            ok(d.documentElement.scrollWidth <= 390, q.id + ' 图解手机宽度');
+          }
+        }
+        await go('exams/2026/net');
+        ok(d.querySelectorAll('.exam-item').length === 9, '网络试卷筛选');
+        await go('exams/0/all/runs');
+        const runs = w.EXAM_BANK.filter(q => q.run);
+        ok(runs.length === 48 && d.querySelectorAll('.exam-item').length === runs.length, '真题预设数量');
+        for (const q of runs) {
+          await go(q.lab + '/exam/' + q.id);
+          ok(!id('examRun').hidden && !one('#examRun button') && !id('error').textContent, '代入真题');
+          ok(one('#examRun span').textContent.length > 25 && one('#examRun span').textContent !== q.title, q.id + ' 实验观察提示');
+          ok(one('#examRun a').hash === '#exam/' + q.year + '/' + q.number, '返回解析');
+          id('last').click();
+          ok(id('canvas').childElementCount && !id('canvas').textContent.includes('undefined'), '推演末步');
+          ok(d.documentElement.scrollWidth <= 390, '预设横向溢出');
+        }
+        await go('tcp/exam/2026-47');
+        ok(one('#fields input').value === '1000', 'TCP 起始序号');
+        await go('exam/2024/44');
+        ok(one('.exam-tools a[href="#pipeline/exam/2024-44"]'), '指令真题链接');
+        await go('pipeline/exam/2024-44');
+        const program = one('#fields textarea').value;
+        ok(program.includes('SLLI') && program.includes('LW'), '指令真题程序');
+        one('[data-case="0"]').click();
+        ok(one('#examRun button'), '变更真题条件');
+        one('#examRun button').click();
+        ok(!one('#examRun button') && one('#fields textarea').value === program, '还原真题条件');
+        for (const [field, value, selector] of [['lab', 'pipeline', '#experiment'], ['chapter', 6, '#ch6']]) {
+          if (field === 'chapter') await go('chapter-6');
+          const hash = one(selector + ' .related-exams .bar a').hash;
+          ok(hash === '#exams/0/all/' + field + '/' + value, '查看全部链接');
+          await go(hash.slice(1));
+          const expected = w.EXAM_BANK.filter(q => q[field] === value);
+          ok(d.querySelectorAll('.exam-item').length === expected.length && expected.length, '查看全部范围');
+        }
         result.textContent = 'PASS ' + count;
       } catch (e) {
         result.textContent = 'FAIL ' + count + ' ' + e.message;

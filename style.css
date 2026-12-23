@@ -2159,3 +2159,48 @@ textarea {
     grid-column: 2;
   }
 }
+/* Exam library */
+.exam-head{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:8px 0 24px}.exam-head>div:first-child{max-width:760px}.exam-head h1{font-size:clamp(30px,4vw,46px);letter-spacing:-.04em;margin:2px 0 8px}.exam-head p{color:var(--muted);margin:0}.exam-head .eyebrow{color:var(--blue);font-size:12px;font-weight:750;letter-spacing:.12em;text-transform:uppercase}.exam-stat{display:grid;flex-shrink:0;white-space:nowrap;justify-items:center;min-width:120px;padding:18px 22px;border:1px solid var(--edge);border-radius:18px;background:linear-gradient(145deg,var(--paper),var(--pale))}.exam-stat b{font-size:32px;color:var(--blue);line-height:1.1}.exam-stat span{font-size:12px;color:var(--muted);margin-top:5px}.exam-filters{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:20px 0 10px}.exam-filters label{display:grid;gap:6px;color:var(--muted);font-size:12px}.exam-filters select{min-width:150px;padding:9px 12px;border:1px solid var(--strong);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit}.button-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;padding:0 14px;border-radius:10px;font-weight:650}.exam-count{font-size:13px;color:var(--muted);margin:14px 0}.exam-count strong{color:var(--blue)}.exam-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,275px),1fr));gap:14px}.exam-item{display:flex;flex-direction:column;padding:18px;text-decoration:none;color:inherit;transition:transform .18s,border-color .18s,box-shadow .18s}.exam-item:hover{transform:translateY(-2px);border-color:var(--blue);box-shadow:0 12px 30px #344d8820}.exam-item h2{font-size:18px;margin:12px 0 8px}.exam-item p{font-size:13px;color:var(--muted);margin:0 0 18px}.exam-item>b{margin-top:auto;font-size:13px;color:var(--blue)}.exam-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px}.exam-detail{max-width:1060px;margin:auto;overflow-wrap:anywhere;padding:clamp(18px,4vw,36px)}.exam-detail h1{font-size:clamp(24px,3vw,34px);margin:18px 0 8px}.exam-solution{margin:24px 0;border:1px solid var(--strong);border-radius:14px;background:var(--paper);overflow:hidden}.exam-solution>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;padding:16px 18px;color:var(--blue);font-weight:700;list-style:none}.exam-solution>summary::-webkit-details-marker{display:none}.exam-solution>summary:after{content:'＋';font-size:19px}.exam-solution[open]>summary:after{content:'−'}.exam-solution>summary small{font-weight:450;color:var(--muted)}.exam-steps{display:grid;gap:10px;padding:0 16px 16px}.exam-steps section{min-width:0;display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:15px;border-radius:11px;background:var(--back);border:1px solid var(--edge)}.exam-steps section>b{color:var(--blue);font-size:13px}.exam-steps p{margin:0;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}.exam-answer{margin:0 16px 16px;padding:12px 16px;border-radius:10px;background:var(--warm);color:var(--body)}.exam-answer strong{color:var(--blue)}.exam-related{border-top:1px solid var(--edge);padding-top:18px}.exam-related h3{font-size:14px;margin:0 0 10px}.exam-related-link{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;color:var(--ink);text-decoration:none;border:1px solid var(--edge);border-radius:11px;margin:8px 0;background:var(--paper)}.exam-related-link:hover{border-color:var(--blue)}.related-mark{font-size:11px;color:var(--blue);font-weight:700}.exam-related-link>span:last-child{font-size:12px;color:var(--muted)}.exam-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.exam-empty{padding:20px;color:var(--muted)}@media(max-width:620px){.exam-head{align-items:flex-start;gap:12px}.exam-head h1{font-size:27px}.exam-stat{min-width:74px;padding:10px}.exam-stat b{font-size:26px}.exam-stat span{font-size:12px}.exam-steps section{grid-template-columns:1fr;gap:4px}.exam-solution>summary{align-items:flex-start;flex-wrap:wrap}.exam-related-link{grid-template-columns:1fr;gap:3px}.exam-actions .button-link{flex:1 1 auto;min-height:38px}}
+.exam-prompt{margin:20px 0 0;padding:18px 20px;border:1px solid var(--edge);border-radius:14px;background:linear-gradient(135deg,var(--pale),var(--paper));}.exam-prompt b{display:block;color:var(--blue);font-size:13px;letter-spacing:.04em;margin-bottom:8px}.exam-prompt p{line-height:1.85;color:var(--body);white-space:pre-wrap}.exam-prompt small{display:block;color:var(--muted);margin-top:10px}
+.related-exams{margin-top:18px;padding-top:16px;border-top:1px solid var(--edge)}
+.related-exams .bar{margin-bottom:10px}
+.related-exams .bar h3{margin:0;color:var(--ink);font-size:15px}
+.related-exams .bar h3 .icon{width:16px;height:16px;margin-right:6px;color:var(--blue)}
+.related-exams .bar a{font-size:12px;color:var(--blue);text-decoration:none}
+.related-exam-row{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;margin:7px 0;border:1px solid var(--edge);border-radius:10px;background:var(--paper);color:var(--ink);text-decoration:none}
+.related-exam-row:hover{border-color:var(--blue);box-shadow:0 8px 20px #344d8815}
+.related-exam-row span,.related-exam-row b{font-size:12px;color:var(--muted);font-weight:600}
+.related-exam-row strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:620px){.related-exam-row{grid-template-columns:1fr;gap:3px}.related-exam-row strong{white-space:normal}.related-exam-row b{justify-self:start}}
+.exam-tools,#examRun:not([hidden]){display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px}
+.exam-tools{margin-top:16px;border-top:1px solid var(--edge);padding-top:12px;justify-content:space-between}
+.exam-tools a,#examRun a,.exam-empty a{color:var(--darkblue);font-weight:600}
+.exam-tools a:hover,#examRun a:hover,.related-exams .bar a:hover{text-decoration:underline}
+.exam-tools a+a{color:white;background:#345af6;padding:8px 14px;border-radius:9px}
+#examRun{margin:16px 0;padding:14px 18px;background:var(--pale);border:1px solid var(--ring);border-radius:12px;color:var(--body)}
+#examRun span{flex:1 1 270px}
+.exam-steps section>b{white-space:nowrap;line-height:2}
+.exam-steps p,.exam-prompt p{font-size:15px}
+.exam-item h2,.related-exam-row strong{overflow-wrap:anywhere}
+.related-exams.card{padding:0 16px 10px}
+.related-exams .bar{padding:0;height:auto;min-height:44px;flex-wrap:wrap;gap:6px}
+@media(max-width:620px){.exam-detail{padding:14px}.exam-prompt{padding:14px}.exam-head{display:grid;grid-template-columns:1fr auto}.exam-head h1{font-size:24px}.exam-head p{font-size:13px}.exam-filters label{flex:1 1 122px}.exam-filters select{min-width:0;width:100%}.exam-steps{padding:0 8px 8px}.exam-steps section{padding:12px}.exam-steps p,.exam-prompt p{font-size:14px}.exam-related-link{padding:10px 12px}.exam-tools a+a{width:100%;text-align:center}}
+.exam-trace { margin-bottom: 0; }
+.exam-trace + .exam-solution { margin-top: 12px; }
+.trace-body { padding: 0 clamp(10px,2vw,20px) 16px; }
+.trace-guide { font-size: 14px; color: var(--body); line-height: 1.8; margin: 0 0 14px; }
+.trace-controls { display: flex; align-items: center; gap: 12px; }
+.trace-controls input { flex: 1; min-width: 35px; accent-color: var(--blue); }
+.trace-controls output { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); font-size: 13px; }
+.trace-plot { display: flex; flex-direction: column; gap: 16px; overflow: auto; margin: 16px 0; max-height: 480px; }
+.trace-plot :is(.gridscroll, .stripscroll) { position: relative; }
+.trace-plot table { white-space: nowrap; }
+.trace-text { font-size: 14px; line-height: 1.75; padding: 14px 16px; border-radius: 12px; background: var(--pale); }
+.trace-text strong { color: var(--blue); }
+.trace-text p { margin: 4px 0 0; }
+@media (max-width: 540px) {
+  .trace-controls { gap: 7px; }
+  .trace-controls button { padding: 0 8px; white-space: nowrap; }
+  .trace-controls input { width: 0; }
+  .exam-trace > summary { gap: 5px; padding: 12px; font-size: 13px; }
+}

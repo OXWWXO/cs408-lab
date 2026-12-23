@@ -749,9 +749,12 @@ function extendOS(labs) {
   install(
     'page',
     '逐次检查命中、缺页、脏页写回与 Clock 指针，比较不同置换策略。',
-    [['写操作位置（从 1 起）', '无']],
+    [
+      ['写操作位置（从 1 起）', '无'],
+      ['预装页号（由旧到新）', '无'],
+    ],
     'FIFO 看装入先后，LRU 看上次使用，OPT 淘汰未来最晚再访问的页。Clock 从指针起扫描，遇访问位 1 则清零跳过。改进 Clock 先找 (访问,修改)=(0,0)，再找 (0,1) 并清除扫描过的访问位，如有必要重复两轮。',
-    '首次装入也计缺页。写入会置脏位，淘汰脏页才计一次额外写回。按需调页且无预取，忽略结束时刷盘。页框增加时 FIFO 的缺页数可能反而增加，LRU 和 OPT 不会。OPT 需要预知将来。',
+    '预装页按输入顺序从框 0 起放置，FIFO 按装入时间、LRU 按上次访问时间由旧到新排列。预装页的访问位和修改位初始均为 0，不计入本次缺页和 I/O。访问不在内存的页即使有空框也计缺页。写入会置脏位，淘汰脏页才计一次额外写回。按需调页且无预取，忽略结束时刷盘。页框增加时 FIFO 的缺页数可能反而增加，LRU 和 OPT 不会。OPT 需要预知将来。',
     [
       [
         'FIFO 三框',
@@ -778,15 +781,27 @@ function extendOS(labs) {
         '先扫描清访问位，下一轮优先淘汰干净页 2。页 1 保留，末次命中。缺页 3 次，写回 0 次。',
       ],
     ],
-    (emit, t, n, mode, writes) => {
+    (emit, t, n, mode, writes, preload) => {
       const xs = list(t, 0, 99, 32),
-        written = new Set(writes === '无' ? [] : list(writes, 1, xs.length, 32));
+        written = new Set(writes === '无' ? [] : list(writes, 1, xs.length, 32)),
+        initial = preload === '无' ? [] : core.numbers(preload, '预装页号', 0, 99, n);
+      check(new Set(initial).size === initial.length, '预装页号不能重复。');
       const pages = Array(n).fill('·'),
         ref = Array(n).fill(0),
         dirty = Array(n).fill(0),
         last = Array(n).fill(-1),
         history = [];
-      let hand = 0,
+      initial.forEach((v, j) => {
+        pages[j] = v;
+        last[j] = j + 1 - initial.length;
+      });
+      if (initial.length) history.push([...pages, '—']);
+      const lruOrder = () => indices(n)
+        .filter((j) => pages[j] !== '·')
+        .sort((a, b) => last[a] - last[b])
+        .map((j) => pages[j])
+        .join(' → ');
+      let hand = initial.length % n,
         faults = 0,
         backs = 0;
       xs.forEach((x, i) => {
@@ -794,6 +809,11 @@ function extendOS(labs) {
         const miss = k < 0,
           write = written.has(i + 1),
           detail = [];
+        if (i === 0 && initial.length)
+          detail.push(
+            '访问前已装入页 ' + fmt(initial) + '，访问位和修改位均为 0，不计缺页或 I/O。' +
+              (mode.includes('Clock') ? '指针从框 ' + hand + ' 开始。' : ''),
+          );
         const scan = (wantDirty) => {
           for (let j = 0; j < n; j++) {
             const z = (hand + j) % n;
@@ -813,7 +833,7 @@ function extendOS(labs) {
             }
             if (mode === 'LRU') {
               k = last.indexOf(Math.min(...last));
-              detail.push('各框上次访问次序 ' + fmt(last) + '，最小值在框 ' + k + '。');
+              detail.push('置换前由旧到新为 ' + lruOrder() + '，淘汰最久未使用的页 ' + pages[k] + '。');
             }
             if (mode === 'OPT') {
               const next = pages.map((v) => {
@@ -837,7 +857,10 @@ function extendOS(labs) {
                 hand = (hand + 1) % n;
               }
               k = hand;
-              detail.push('清除框 ' + fmt(cleared) + ' 的访问位，选择首个访问位为 0 的框 ' + k + '。');
+              detail.push(
+                (cleared.length ? '清除框 ' + fmt(cleared) + ' 的访问位，' : '') +
+                  '选择首个访问位为 0 的框 ' + k + '。',
+              );
             }
             if (mode === '改进 Clock') {
               detail.push(
@@ -873,6 +896,7 @@ function extendOS(labs) {
         ref[k] = 1;
         if (write) dirty[k] = 1;
         last[k] = i + 1;
+        if (mode === 'LRU') detail.push('本次访问后由旧到新为 ' + lruOrder() + '。');
         if (mode.includes('Clock'))
           detail.push('操作后访问位 ' + ref.join('') + '，下一指针为 ' + hand + '。');
         detail.push(
@@ -892,7 +916,7 @@ function extendOS(labs) {
         );
         history.push([...pages.map((v, j) => v + (dirty[j] ? '*' : '')), miss ? '缺' : '中']);
         const view = table(
-          ['访问', ...xs.map((v, j) => v + (written.has(j + 1) ? '写' : ''))],
+          ['访问', ...(initial.length ? ['初态'] : []), ...xs.map((v, j) => v + (written.has(j + 1) ? '写' : ''))],
           [
             ...indices(n).map((j) => ['框 ' + j, ...history.map((h) => h[j])]),
             ['结果', ...history.map((h) => h[n])],
@@ -906,7 +930,7 @@ function extendOS(labs) {
             ' 次磁盘访问。',
           {
             ...view,
-            column: i + 1,
+            column: history.length,
             faults,
             backs,
             pages: [...pages],
