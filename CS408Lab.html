@@ -14,6 +14,9 @@
   --bright: #72a32d;
   --ring: #91ad69;
   --orange: #ae500c;
+  --violet: #68439d;
+  --cyan: #00637b;
+  --number: #854409;
   --warm: #ffeddb;
   --paper: #fff;
   --back: #eff1eb;
@@ -49,6 +52,9 @@
   --bright: #bff56a;
   --ring: #6d8e46;
   --orange: #ffac68;
+  --violet: #c5afff;
+  --cyan: #86dcf7;
+  --number: #ffca8c;
   --warm: #432e21;
   --paper: #1c2023;
   --back: #121517;
@@ -268,6 +274,11 @@ aside {
   scrollbar-width: thin;
   scrollbar-color: var(--strong) transparent;
 }
+/* Subject colors travel from the directory to the heading and chip. */
+.c0, [data-subject='0'], [data-exam-subject='data'] { --subject: var(--accent); }
+.c1, [data-subject='1'], [data-exam-subject='arch'] { --subject: var(--violet); }
+.c2, [data-subject='2'], [data-exam-subject='os'] { --subject: var(--orange); }
+.c3, [data-subject='3'], [data-exam-subject='net'] { --subject: var(--cyan); }
 .course {
   width: 100%;
   height: 48px;
@@ -285,7 +296,7 @@ aside {
   background: var(--pale);
 }
 .c1 i {
-  color: #9766d3;
+  color: var(--violet);
   background: #9855fa18;
 }
 .c2 i {
@@ -293,7 +304,7 @@ aside {
   background: #f9a2381c;
 }
 .c3 i {
-  color: #4684b5;
+  color: var(--cyan);
   background: #448cff18;
 }
 .course > .icon,
@@ -396,6 +407,18 @@ main {
 #crumb .icon {
   margin: 0;
   width: 12px;
+}
+.chapter > .bar small, .chapter > .bar h2 .icon,
+.matches a[data-subject] > .icon:first-child,
+.matches a[data-exam-subject] > .icon:first-child,
+#title span,
+#crumb a:first-of-type,
+#courses .course[aria-expanded=true] {
+  color: var(--subject);
+}
+#crumb a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .titlebar {
   gap: 10px;
@@ -516,13 +539,18 @@ h2 .icon {
   width: 18px;
 }
 #metric {
-  color: var(--accent);
-  background: var(--pale);
+  color: var(--number);
+  background: var(--warm);
   border-radius: 6px;
   font-size: 12px;
   padding: 2px 9px;
   margin-left: 3px;
   font-weight: 550;
+}
+.reading {
+  color: var(--number);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 .player {
   display: flex;
@@ -555,6 +583,9 @@ h2 .icon {
   align-items: center;
   gap: 6px;
 }
+#legend span:first-child { color: var(--accent); }
+#legend span:nth-child(2) { color: var(--orange); }
+[data-lab='pipeline'] #legend span:nth-child(3) { color: var(--red); }
 #legend span:before {
   content: '';
   border-radius: 50%;
@@ -647,6 +678,13 @@ h2 .icon {
 }
 .params form {
   padding: 0 21px 21px;
+}
+.params h2, .params h2 .icon,
+#fields :is(input, textarea, select) {
+  color: var(--cyan);
+}
+.steps h2, .steps h2 .icon {
+  color: var(--violet);
 }
 #fields {
   display: flex;
@@ -921,7 +959,7 @@ details p,
   justify-content: center;
 }
 .stripname {
-  color: var(--muted);
+  color: var(--cyan);
   font-size: 13px;
   flex-shrink: 0;
   padding-bottom: 21px;
@@ -1886,6 +1924,8 @@ textarea {
 #lesson h3 {
   margin: 0 0 4px;
 }
+#lesson .guideGrid > div + div h3 { color: var(--orange); }
+#stepNotes h3 { color: var(--violet); }
 #lesson details,
 #analysis details {
   margin-top: 12px;
@@ -2255,9 +2295,6 @@ nav a.active:after { height: 2px; }
   color: var(--body);
   font-size: 12px;
 }
-.dark .c1 i { color: #c2a3fa; }
-.dark .c3 i { color: #80c5fa; }
-.course[aria-expanded=true] { color: var(--accent); }
 .links a:before, .caseButtons button[aria-pressed=true]:before {
   border-radius: 1px;
 }
@@ -2344,6 +2381,43 @@ nav a.active:after { height: 2px; }
   nav a .icon { width: 16px; }
 }
 
+/* Keep subject names in sync with the four course icons. */
+.exam-head h1 span { color: var(--accent); }
+.exam-meta b[data-exam-subject],
+.related-exam-row b[data-exam-subject] { color: var(--subject); }
+
+.exam-head h1 i { display: inline; font-style: normal; }
+@media (max-width: 390px) {
+  .exam-head h1 span { display: block; }
+  .exam-head h1 i { display: none; }
+}
+.exam-meta .exam-number,
+.related-exam-row .exam-number {
+  color: var(--body);
+  font-variant-numeric: tabular-nums;
+}
+.exam-head .eyebrow,
+.exam-item > b,
+.related-exam-row > b,
+.exam-steps section > b,
+.exam-solution > summary small,
+.exam-tools a:first-child,
+.trace-controls output {
+  color: var(--cyan);
+}
+.exam-item > b.exam-runnable,
+.related-exam-row > b.exam-runnable {
+  color: var(--accent);
+}
+.exam-steps p { color: var(--body); }
+.exam-steps section:last-child p { color: var(--ink); }
+.exam-steps section:last-child > b,
+.exam-answer strong { color: var(--number); }
+.exam-answer strong {
+  font: 700 18px var(--mono);
+  vertical-align: middle;
+}
+
 </style>
   </head>
   <body>
@@ -2403,11 +2477,11 @@ nav a.active:after { height: 2px; }
               </g>
             </defs>
             <use href="#pins"/><use href="#pins" transform="translate(280 88) rotate(180)"/>
-            <path stroke="var(--accent)" d="M113 52H91L75 68H53M167 36H189L205 20H227"/>
+            <path stroke="var(--subject)" d="M113 52H91L75 68H53M167 36H189L205 20H227"/>
             <path stroke="currentColor" stroke-width="6" stroke-dasharray="3 5" d="M122 15h40m-40 58h40"/>
-            <rect x="113" y="18" width="54" height="52" rx="5" fill="var(--paper)" stroke="var(--accent)"/>
-            <circle cx="120" cy="25" r="2" fill="var(--accent)"/>
-            <text id="chip" x="140" y="49" text-anchor="middle" fill="var(--accent)"></text>
+            <rect x="113" y="18" width="54" height="52" rx="5" fill="var(--paper)" stroke="var(--subject)"/>
+            <circle cx="120" cy="25" r="2" fill="var(--subject)"/>
+            <text id="chip" x="140" y="49" text-anchor="middle" fill="var(--subject)"></text>
           </svg>
           <div class="titlebar">
             <h1 id="title"></h1>
@@ -9727,6 +9801,13 @@ const EXAM_BANK = EXAM_GROUPS.flatMap(([key, subject, records, prompts]) =>
 const examHref = (q) => `#exam/${q.year}/${q.number}`;
 const examSource = (year, number) => `https://www.csgraduates.com/study_methods/408quiz/${year}/${number ? '#' + number : ''}`;
 
+function examMeta(q, chapter = '') {
+  return `<div class="exam-meta">
+    <span>${q.year} 年 · <b class="exam-number">第 ${q.number} 题</b></span>
+    <span><b data-exam-subject="${q.key}">${q.subject}</b>${chapter ? ' · ' + Visual.esc(chapter) : ''}</span>
+  </div>`;
+}
+
 function relatedExams(field, value, icon) {
   const inChapter = field === 'chapter';
   const heading = inChapter ? 'h3' : 'h2';
@@ -9734,8 +9815,8 @@ function relatedExams(field, value, icon) {
   if (!items.length) return '';
   const rows = items.slice(0, 6).map(q => `
     <a class="related-exam-row" href="${examHref(q)}">
-      <span>${q.year} · 第 ${q.number} 题${inChapter ? ' · ' + q.subject : ''}</span>
-      <strong>${Visual.esc(q.title)}</strong><b>${q.run ? '可代入实验' : '分步解析'} →</b>
+      <span>${q.year} · <b class="exam-number">第 ${q.number} 题</b>${inChapter ? ` · <b data-exam-subject="${q.key}">${q.subject}</b>` : ''}</span>
+      <strong>${Visual.esc(q.title)}</strong><b${q.run ? ' class="exam-runnable"' : ''}>${q.run ? '可代入实验' : '分步解析'} →</b>
     </a>`).join('');
   return `<section class="related-exams ${inChapter ? 'chapter-exams' : 'card'}">
     <div class="bar"><${heading}>${icon}关联历年真题</${heading}>
@@ -9800,7 +9881,7 @@ function renderExamDetail(root, q) {
   const labLink = lab && `#${lab.id}${q.run ? '/exam/' + q.id : ''}`;
   const source = `<a target="_blank" rel="noopener" href="${examSource(q.year, q.number)}">查看原题图表与选项 ↗</a>`;
   root.innerHTML = `<article class="card exam-detail">
-    <div class="exam-meta"><span>${q.year} 年 · 第 ${q.number} 题</span><span>${q.subject} · ${esc(chapters[q.chapter].name)}</span></div>
+    ${examMeta(q, chapters[q.chapter].name)}
     <h1>${esc(q.title)}</h1>
     <section class="exam-prompt"><b>题意重述</b><p>${esc(q.prompt)}</p>
       <div class="exam-tools">${source}${q.run ? `<a href="${labLink}">代入真题参数 →</a>` : ''}</div>
@@ -9846,7 +9927,7 @@ function renderExamLibrary([view, year, subject, field, value]) {
   const route = `#exams/${y}/${key}`;
   const total = EXAM_BANK.length;
   root.innerHTML = `<section class="exam-head"><div><span class="eyebrow">CS408 · EXAM REVIEW</span>
-    <h1>历年真题 · 十年逐步解析</h1><p>从题号进入具体题意、公式推导和结论，再用可视化实验检查关键步骤。</p></div>
+    <h1><span>历年真题</span><i aria-hidden="true"> · </i>十年逐步解析</h1><p>从题号进入具体题意、公式推导和结论，再用可视化实验检查关键步骤。</p></div>
     <div class="exam-stat"><b>${total}</b><span>道真题</span></div></section>
     <div class="exam-filters">
       <label>年份<select id="examYear"><option value="0">全部年份</option>${years.map(n => `<option value="${n}">${n} 年</option>`).join('')}</select></label>
@@ -9857,9 +9938,9 @@ function renderExamLibrary([view, year, subject, field, value]) {
     <p class="exam-count">当前筛选 <strong>${list.length}</strong> / ${total} 道 · 点击题目查看分步推导。</p>
     <div class="exam-grid">${list.map(q => `
       <a class="card exam-item" href="${examHref(q)}">
-        <div class="exam-meta"><span>${q.year} 年 · 第 ${q.number} 题</span><span>${q.subject}</span></div>
+        ${examMeta(q)}
         <h2>${esc(q.title)}</h2><p>${esc(chapters[q.chapter].name)} · ${q.steps.length} 个推导步骤</p>
-        <b>${q.run ? '分步解析与实验' : '打开分步解析'} →</b>
+        <b${q.run ? ' class="exam-runnable"' : ''}>${q.run ? '分步解析与实验' : '打开分步解析'} →</b>
       </a>`).join('') || '<p class="card exam-empty">没有符合筛选条件的题目。<a href="#exams">清除筛选</a></p>'}</div>`;
   const yearSelect = document.getElementById('examYear');
   const subjectSelect = document.getElementById('examSubject');
@@ -10731,6 +10812,13 @@ const Visual = (() => {
     const cell = e.target.closest('[data-cycle]');
     if (cell) jump(+cell.dataset.cycle - 1);
   };
+  // Emphasize operands and results without treating editable values as HTML.
+  function readings(text) {
+    return String(text)
+      .split(/(0x[\da-f]+|[a-z]*\d+(?:\.\d+)*%?)/gi)
+      .map((part, i) => i % 2 ? '<strong class="reading">' + esc(part) + '</strong>' : esc(part))
+      .join('');
+  }
   function explainFrame(s) {
     const lines = [...new Set([s.note, ...(s.detail || [])].filter(Boolean))];
     const p = s.pipeline;
@@ -10747,7 +10835,7 @@ const Visual = (() => {
       '<b>' +
       esc(s.title) +
       '</b><span>' +
-      esc(s.note) +
+      readings(s.note) +
       '</span><button id="readStep">详解 ' +
       icon('down') +
       '</button>';
@@ -10763,7 +10851,7 @@ const Visual = (() => {
         ' · ' +
         (p ? '同拍事件' : '本步推导') +
         '</h3><ul>' +
-        lines.map((line) => '<li>' + esc(line) + '</li>').join('') +
+        lines.map((line) => '<li>' + readings(line) + '</li>').join('') +
         '</ul>' +
         extra;
   }
@@ -10950,7 +11038,7 @@ const Visual = (() => {
       pipeline: ['当前周期', '停 · 暂停', '× · 清空'],
     };
     $('legend').innerHTML = (legend[current.id] || []).map((x) => '<span>' + x + '</span>').join('');
-    $('metric').textContent = s.metric || '';
+    $('metric').innerHTML = readings(s.metric || '');
     const oldBars = $$('.bars b').map((e) => e.getBoundingClientRect());
     const old = $$('[data-point]').map((e) => e.getBoundingClientRect());
     canvas.innerHTML = Visual.render(s);
@@ -11029,7 +11117,7 @@ const Visual = (() => {
           (j < idx ? icon('check') : j + 1) +
           '</span><div>' +
           esc(f.title) +
-          (idx === j ? '<p>' + esc(f.note) + '</p>' : '') +
+          (idx === j ? '<p>' + readings(f.note) + '</p>' : '') +
           '</div></button>',
       )
       .join('');
@@ -11149,7 +11237,7 @@ const Visual = (() => {
   }
   function resultLink(l) {
     return (
-      '<a href="#' +
+      '<a data-subject="' + course(l) + '" href="#' +
       l.id +
       '">' +
       icon('s' + course(l)) +
@@ -11197,7 +11285,7 @@ const Visual = (() => {
           records
             .map(
               (c) =>
-                '<section class="card chapter" id="ch' +
+                '<section class="card chapter" data-subject="' + c.subject + '" id="ch' +
                 c.id +
                 '"><div class="bar"><h2>' +
                 icon('s' + c.subject) +
@@ -11239,7 +11327,12 @@ const Visual = (() => {
       expanded = course(current);
       const c = chapters[current.chapter];
       document.body.dataset.lab = current.id;
-      $('title').textContent = current.name;
+      $('experiment').dataset.subject = c.subject;
+      // Keep paired concepts and technical abbreviations intact, e.g. IEEE 754 单精度.
+      const term = current.name.match(/^(.+)(?:与| )/);
+      const subject = document.createElement('span');
+      subject.textContent = term ? term[1] : current.name;
+      $('title').replaceChildren(subject, current.name.slice(subject.textContent.length));
       $('chip').textContent = ['DS', 'CO', 'OS', 'NET'][c.subject];
       $('summary').textContent = current.summary;
       $('crumb').innerHTML =
@@ -11312,7 +11405,7 @@ const Visual = (() => {
         .filter((n) => q && matches(n))
         .map(
           (n) =>
-            '<a href="#chapter-' +
+            '<a data-subject="' + c.subject + '" href="#chapter-' +
             c.id +
             '">' +
             icon('book') +
@@ -11330,7 +11423,7 @@ const Visual = (() => {
     const examMatches = !q ? [] : EXAM_BANK.filter((x) =>
       matches([x.id, x.title, x.subject, x.prompt, ...x.steps].join(' ')),
     ).slice(0, 12).map((x) =>
-      '<a href="#exam/' + x.year + '/' + x.number + '">' + icon('book') +
+      '<a data-exam-subject="' + x.key + '" href="#exam/' + x.year + '/' + x.number + '">' + icon('book') +
       '<div><strong>' + x.year + ' · 第 ' + x.number + ' 题 · ' + esc(x.title) + '</strong><small>' + x.subject + ' · 真题逐步解析</small></div>' + icon('right') + '</a>',
     );
     $('results').innerHTML =

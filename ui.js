@@ -323,6 +323,13 @@
     const cell = e.target.closest('[data-cycle]');
     if (cell) jump(+cell.dataset.cycle - 1);
   };
+  // Emphasize operands and results without treating editable values as HTML.
+  function readings(text) {
+    return String(text)
+      .split(/(0x[\da-f]+|[a-z]*\d+(?:\.\d+)*%?)/gi)
+      .map((part, i) => i % 2 ? '<strong class="reading">' + esc(part) + '</strong>' : esc(part))
+      .join('');
+  }
   function explainFrame(s) {
     const lines = [...new Set([s.note, ...(s.detail || [])].filter(Boolean))];
     const p = s.pipeline;
@@ -339,7 +346,7 @@
       '<b>' +
       esc(s.title) +
       '</b><span>' +
-      esc(s.note) +
+      readings(s.note) +
       '</span><button id="readStep">详解 ' +
       icon('down') +
       '</button>';
@@ -355,7 +362,7 @@
         ' · ' +
         (p ? '同拍事件' : '本步推导') +
         '</h3><ul>' +
-        lines.map((line) => '<li>' + esc(line) + '</li>').join('') +
+        lines.map((line) => '<li>' + readings(line) + '</li>').join('') +
         '</ul>' +
         extra;
   }
@@ -542,7 +549,7 @@
       pipeline: ['当前周期', '停 · 暂停', '× · 清空'],
     };
     $('legend').innerHTML = (legend[current.id] || []).map((x) => '<span>' + x + '</span>').join('');
-    $('metric').textContent = s.metric || '';
+    $('metric').innerHTML = readings(s.metric || '');
     const oldBars = $$('.bars b').map((e) => e.getBoundingClientRect());
     const old = $$('[data-point]').map((e) => e.getBoundingClientRect());
     canvas.innerHTML = Visual.render(s);
@@ -621,7 +628,7 @@
           (j < idx ? icon('check') : j + 1) +
           '</span><div>' +
           esc(f.title) +
-          (idx === j ? '<p>' + esc(f.note) + '</p>' : '') +
+          (idx === j ? '<p>' + readings(f.note) + '</p>' : '') +
           '</div></button>',
       )
       .join('');
@@ -741,7 +748,7 @@
   }
   function resultLink(l) {
     return (
-      '<a href="#' +
+      '<a data-subject="' + course(l) + '" href="#' +
       l.id +
       '">' +
       icon('s' + course(l)) +
@@ -789,7 +796,7 @@
           records
             .map(
               (c) =>
-                '<section class="card chapter" id="ch' +
+                '<section class="card chapter" data-subject="' + c.subject + '" id="ch' +
                 c.id +
                 '"><div class="bar"><h2>' +
                 icon('s' + c.subject) +
@@ -831,7 +838,12 @@
       expanded = course(current);
       const c = chapters[current.chapter];
       document.body.dataset.lab = current.id;
-      $('title').textContent = current.name;
+      $('experiment').dataset.subject = c.subject;
+      // Keep paired concepts and technical abbreviations intact, e.g. IEEE 754 单精度.
+      const term = current.name.match(/^(.+)(?:与| )/);
+      const subject = document.createElement('span');
+      subject.textContent = term ? term[1] : current.name;
+      $('title').replaceChildren(subject, current.name.slice(subject.textContent.length));
       $('chip').textContent = ['DS', 'CO', 'OS', 'NET'][c.subject];
       $('summary').textContent = current.summary;
       $('crumb').innerHTML =
@@ -904,7 +916,7 @@
         .filter((n) => q && matches(n))
         .map(
           (n) =>
-            '<a href="#chapter-' +
+            '<a data-subject="' + c.subject + '" href="#chapter-' +
             c.id +
             '">' +
             icon('book') +
@@ -922,7 +934,7 @@
     const examMatches = !q ? [] : EXAM_BANK.filter((x) =>
       matches([x.id, x.title, x.subject, x.prompt, ...x.steps].join(' ')),
     ).slice(0, 12).map((x) =>
-      '<a href="#exam/' + x.year + '/' + x.number + '">' + icon('book') +
+      '<a data-exam-subject="' + x.key + '" href="#exam/' + x.year + '/' + x.number + '">' + icon('book') +
       '<div><strong>' + x.year + ' · 第 ' + x.number + ' 题 · ' + esc(x.title) + '</strong><small>' + x.subject + ' · 真题逐步解析</small></div>' + icon('right') + '</a>',
     );
     $('results').innerHTML =

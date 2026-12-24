@@ -5,6 +5,9 @@
   --bright: #72a32d;
   --ring: #91ad69;
   --orange: #ae500c;
+  --violet: #68439d;
+  --cyan: #00637b;
+  --number: #854409;
   --warm: #ffeddb;
   --paper: #fff;
   --back: #eff1eb;
@@ -40,6 +43,9 @@
   --bright: #bff56a;
   --ring: #6d8e46;
   --orange: #ffac68;
+  --violet: #c5afff;
+  --cyan: #86dcf7;
+  --number: #ffca8c;
   --warm: #432e21;
   --paper: #1c2023;
   --back: #121517;
@@ -259,6 +265,11 @@ aside {
   scrollbar-width: thin;
   scrollbar-color: var(--strong) transparent;
 }
+/* Subject colors travel from the directory to the heading and chip. */
+.c0, [data-subject='0'], [data-exam-subject='data'] { --subject: var(--accent); }
+.c1, [data-subject='1'], [data-exam-subject='arch'] { --subject: var(--violet); }
+.c2, [data-subject='2'], [data-exam-subject='os'] { --subject: var(--orange); }
+.c3, [data-subject='3'], [data-exam-subject='net'] { --subject: var(--cyan); }
 .course {
   width: 100%;
   height: 48px;
@@ -276,7 +287,7 @@ aside {
   background: var(--pale);
 }
 .c1 i {
-  color: #9766d3;
+  color: var(--violet);
   background: #9855fa18;
 }
 .c2 i {
@@ -284,7 +295,7 @@ aside {
   background: #f9a2381c;
 }
 .c3 i {
-  color: #4684b5;
+  color: var(--cyan);
   background: #448cff18;
 }
 .course > .icon,
@@ -387,6 +398,18 @@ main {
 #crumb .icon {
   margin: 0;
   width: 12px;
+}
+.chapter > .bar small, .chapter > .bar h2 .icon,
+.matches a[data-subject] > .icon:first-child,
+.matches a[data-exam-subject] > .icon:first-child,
+#title span,
+#crumb a:first-of-type,
+#courses .course[aria-expanded=true] {
+  color: var(--subject);
+}
+#crumb a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .titlebar {
   gap: 10px;
@@ -507,13 +530,18 @@ h2 .icon {
   width: 18px;
 }
 #metric {
-  color: var(--accent);
-  background: var(--pale);
+  color: var(--number);
+  background: var(--warm);
   border-radius: 6px;
   font-size: 12px;
   padding: 2px 9px;
   margin-left: 3px;
   font-weight: 550;
+}
+.reading {
+  color: var(--number);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 .player {
   display: flex;
@@ -546,6 +574,9 @@ h2 .icon {
   align-items: center;
   gap: 6px;
 }
+#legend span:first-child { color: var(--accent); }
+#legend span:nth-child(2) { color: var(--orange); }
+[data-lab='pipeline'] #legend span:nth-child(3) { color: var(--red); }
 #legend span:before {
   content: '';
   border-radius: 50%;
@@ -638,6 +669,13 @@ h2 .icon {
 }
 .params form {
   padding: 0 21px 21px;
+}
+.params h2, .params h2 .icon,
+#fields :is(input, textarea, select) {
+  color: var(--cyan);
+}
+.steps h2, .steps h2 .icon {
+  color: var(--violet);
 }
 #fields {
   display: flex;
@@ -912,7 +950,7 @@ details p,
   justify-content: center;
 }
 .stripname {
-  color: var(--muted);
+  color: var(--cyan);
   font-size: 13px;
   flex-shrink: 0;
   padding-bottom: 21px;
@@ -1877,6 +1915,8 @@ textarea {
 #lesson h3 {
   margin: 0 0 4px;
 }
+#lesson .guideGrid > div + div h3 { color: var(--orange); }
+#stepNotes h3 { color: var(--violet); }
 #lesson details,
 #analysis details {
   margin-top: 12px;
@@ -2246,9 +2286,6 @@ nav a.active:after { height: 2px; }
   color: var(--body);
   font-size: 12px;
 }
-.dark .c1 i { color: #c2a3fa; }
-.dark .c3 i { color: #80c5fa; }
-.course[aria-expanded=true] { color: var(--accent); }
 .links a:before, .caseButtons button[aria-pressed=true]:before {
   border-radius: 1px;
 }
@@ -2333,4 +2370,41 @@ nav a.active:after { height: 2px; }
 @media (max-width: 365px) {
   nav a { font-size: 13px; gap: 3px; }
   nav a .icon { width: 16px; }
+}
+
+/* Keep subject names in sync with the four course icons. */
+.exam-head h1 span { color: var(--accent); }
+.exam-meta b[data-exam-subject],
+.related-exam-row b[data-exam-subject] { color: var(--subject); }
+
+.exam-head h1 i { display: inline; font-style: normal; }
+@media (max-width: 390px) {
+  .exam-head h1 span { display: block; }
+  .exam-head h1 i { display: none; }
+}
+.exam-meta .exam-number,
+.related-exam-row .exam-number {
+  color: var(--body);
+  font-variant-numeric: tabular-nums;
+}
+.exam-head .eyebrow,
+.exam-item > b,
+.related-exam-row > b,
+.exam-steps section > b,
+.exam-solution > summary small,
+.exam-tools a:first-child,
+.trace-controls output {
+  color: var(--cyan);
+}
+.exam-item > b.exam-runnable,
+.related-exam-row > b.exam-runnable {
+  color: var(--accent);
+}
+.exam-steps p { color: var(--body); }
+.exam-steps section:last-child p { color: var(--ink); }
+.exam-steps section:last-child > b,
+.exam-answer strong { color: var(--number); }
+.exam-answer strong {
+  font: 700 18px var(--mono);
+  vertical-align: middle;
 }
