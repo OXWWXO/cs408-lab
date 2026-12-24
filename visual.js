@@ -118,7 +118,7 @@ const Visual = (() => {
         line(pts[i], pts[j], on ? 'blue' : '') +
         (s.directed
           ? '<path fill="var(--' +
-            (on ? 'blue' : 'muted') +
+            (on ? 'accent' : 'muted') +
             ')" transform="translate(' +
             u +
             ' ' +
@@ -177,7 +177,7 @@ const Visual = (() => {
         (lost
           ? text(x, y, '×', 'cross')
           : '<path fill="var(--' +
-            (reverse ? 'orange' : 'blue') +
+            (reverse ? 'orange' : 'accent') +
             ')" d="M' +
             x +
             ' ' +

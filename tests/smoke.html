@@ -191,6 +191,6 @@
         result.textContent = 'FAIL ' + count + ' ' + e.message;
       }
     };
-    frame.src = '../index.html?smoke#heap';
+    frame.src = (location.hash === '#bundle' ? '../CS408Lab.html' : '../index.html') + '?smoke#heap';
   </script>
 </html>

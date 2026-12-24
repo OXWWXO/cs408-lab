@@ -16,6 +16,13 @@ const EXAM_BANK = EXAM_GROUPS.flatMap(([key, subject, records, prompts]) =>
 const examHref = (q) => `#exam/${q.year}/${q.number}`;
 const examSource = (year, number) => `https://www.csgraduates.com/study_methods/408quiz/${year}/${number ? '#' + number : ''}`;
 
+function examMeta(q, chapter = '') {
+  return `<div class="exam-meta">
+    <span>${q.year} 年 · <b class="exam-number">第 ${q.number} 题</b></span>
+    <span><b data-exam-subject="${q.key}">${q.subject}</b>${chapter ? ' · ' + Visual.esc(chapter) : ''}</span>
+  </div>`;
+}
+
 function relatedExams(field, value, icon) {
   const inChapter = field === 'chapter';
   const heading = inChapter ? 'h3' : 'h2';
@@ -23,8 +30,8 @@ function relatedExams(field, value, icon) {
   if (!items.length) return '';
   const rows = items.slice(0, 6).map(q => `
     <a class="related-exam-row" href="${examHref(q)}">
-      <span>${q.year} · 第 ${q.number} 题${inChapter ? ' · ' + q.subject : ''}</span>
-      <strong>${Visual.esc(q.title)}</strong><b>${q.run ? '可代入实验' : '分步解析'} →</b>
+      <span>${q.year} · <b class="exam-number">第 ${q.number} 题</b>${inChapter ? ` · <b data-exam-subject="${q.key}">${q.subject}</b>` : ''}</span>
+      <strong>${Visual.esc(q.title)}</strong><b${q.run ? ' class="exam-runnable"' : ''}>${q.run ? '可代入实验' : '分步解析'} →</b>
     </a>`).join('');
   return `<section class="related-exams ${inChapter ? 'chapter-exams' : 'card'}">
     <div class="bar"><${heading}>${icon}关联历年真题</${heading}>
@@ -89,7 +96,7 @@ function renderExamDetail(root, q) {
   const labLink = lab && `#${lab.id}${q.run ? '/exam/' + q.id : ''}`;
   const source = `<a target="_blank" rel="noopener" href="${examSource(q.year, q.number)}">查看原题图表与选项 ↗</a>`;
   root.innerHTML = `<article class="card exam-detail">
-    <div class="exam-meta"><span>${q.year} 年 · 第 ${q.number} 题</span><span>${q.subject} · ${esc(chapters[q.chapter].name)}</span></div>
+    ${examMeta(q, chapters[q.chapter].name)}
     <h1>${esc(q.title)}</h1>
     <section class="exam-prompt"><b>题意重述</b><p>${esc(q.prompt)}</p>
       <div class="exam-tools">${source}${q.run ? `<a href="${labLink}">代入真题参数 →</a>` : ''}</div>
@@ -135,7 +142,7 @@ function renderExamLibrary([view, year, subject, field, value]) {
   const route = `#exams/${y}/${key}`;
   const total = EXAM_BANK.length;
   root.innerHTML = `<section class="exam-head"><div><span class="eyebrow">CS408 · EXAM REVIEW</span>
-    <h1>历年真题 · 十年逐步解析</h1><p>从题号进入具体题意、公式推导和结论，再用可视化实验检查关键步骤。</p></div>
+    <h1><span>历年真题</span><i aria-hidden="true"> · </i>十年逐步解析</h1><p>从题号进入具体题意、公式推导和结论，再用可视化实验检查关键步骤。</p></div>
     <div class="exam-stat"><b>${total}</b><span>道真题</span></div></section>
     <div class="exam-filters">
       <label>年份<select id="examYear"><option value="0">全部年份</option>${years.map(n => `<option value="${n}">${n} 年</option>`).join('')}</select></label>
@@ -146,9 +153,9 @@ function renderExamLibrary([view, year, subject, field, value]) {
     <p class="exam-count">当前筛选 <strong>${list.length}</strong> / ${total} 道 · 点击题目查看分步推导。</p>
     <div class="exam-grid">${list.map(q => `
       <a class="card exam-item" href="${examHref(q)}">
-        <div class="exam-meta"><span>${q.year} 年 · 第 ${q.number} 题</span><span>${q.subject}</span></div>
+        ${examMeta(q)}
         <h2>${esc(q.title)}</h2><p>${esc(chapters[q.chapter].name)} · ${q.steps.length} 个推导步骤</p>
-        <b>${q.run ? '分步解析与实验' : '打开分步解析'} →</b>
+        <b${q.run ? ' class="exam-runnable"' : ''}>${q.run ? '分步解析与实验' : '打开分步解析'} →</b>
       </a>`).join('') || '<p class="card exam-empty">没有符合筛选条件的题目。<a href="#exams">清除筛选</a></p>'}</div>`;
   const yearSelect = document.getElementById('examYear');
   const subjectSelect = document.getElementById('examSubject');
