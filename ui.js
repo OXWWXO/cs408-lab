@@ -62,12 +62,14 @@
       localStorage.setItem('cs408-' + key, JSON.stringify(v));
     } catch {}
   }
-  let dark = read('dark', false),
+  let dark = read('dark', true),
     stars = read('stars', []),
     completed = read('done', []),
     answers = read('answers', {});
   function theme() {
     document.documentElement.classList.toggle('dark', dark);
+    $('theme').title = dark ? '切换至浅色主题' : '切换至深色主题';
+    $('theme').setAttribute('aria-label', $('theme').title);
     $('theme').innerHTML = icon(dark ? 'sun' : 'moon');
   }
   theme();
@@ -481,6 +483,9 @@
     $('play').disabled = frames.length < 2;
     $('prev').disabled = idx === 0;
     $('next').disabled = $('last').disabled = idx === frames.length - 1;
+    // Space the scale marks one frame apart on short traces.
+    $('seek').style.setProperty('--interval', frames.length > 1 && frames.length <= 50
+      ? 100 / (frames.length - 1) + '%' : '10%');
     $('seek').max = frames.length - 1;
     $('seek').value = idx;
     $('seek').style.setProperty('--pos', (100 * idx) / (frames.length - 1 || 1) + '%');
@@ -827,8 +832,10 @@
       const c = chapters[current.chapter];
       document.body.dataset.lab = current.id;
       $('title').textContent = current.name;
+      $('chip').textContent = ['DS', 'CO', 'OS', 'NET'][c.subject];
       $('summary').textContent = current.summary;
       $('crumb').innerHTML =
+        '<span class="lab-id">LAB ' + String(experiments.indexOf(current) + 1).padStart(2, '0') + '</span>' +
         '<a href="#map">' +
         subjects[c.subject] +
         '</a>' +

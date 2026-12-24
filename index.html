@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -72,24 +72,43 @@
     </aside>
     <main>
       <div id="experiment">
-        <div id="crumb"></div>
-        <div class="titlebar">
-          <h1 id="title"></h1>
-          <button id="favorite" title="收藏实验" aria-label="收藏实验" data-icon="bookmark"></button>
-          <div class="spacer"></div>
-          <button
-            id="before"
-            class="outline"
-            title="上一个实验"
-            aria-label="上一个实验"
-            data-icon="left"
-          ></button>
-          <button id="after" class="outline">
-            下一个实验
-            <i data-icon="right"></i>
-          </button>
+        <div class="heading">
+          <div id="crumb"></div>
+          <svg class="circuit" viewBox="0 0 280 88" fill="none" aria-hidden="true">
+            <defs>
+              <g id="pins" stroke="currentColor" stroke-width="1.2">
+                <path d="M113 28H87L71 12H41M113 36H81L69 24H26M113 44H35L23 32H5M113 52H91L75 68H12M113 60H98L80 78H48"/>
+                <g fill="var(--back)">
+                  <circle cx="41" cy="12" r="2"/><circle cx="26" cy="24" r="2"/>
+                  <circle cx="5" cy="32" r="2"/><circle cx="12" cy="68" r="2"/><circle cx="48" cy="78" r="2"/>
+                </g>
+              </g>
+            </defs>
+            <use href="#pins"/><use href="#pins" transform="translate(280 88) rotate(180)"/>
+            <path stroke="var(--accent)" d="M113 52H91L75 68H53M167 36H189L205 20H227"/>
+            <path stroke="currentColor" stroke-width="6" stroke-dasharray="3 5" d="M122 15h40m-40 58h40"/>
+            <rect x="113" y="18" width="54" height="52" rx="5" fill="var(--paper)" stroke="var(--accent)"/>
+            <circle cx="120" cy="25" r="2" fill="var(--accent)"/>
+            <text id="chip" x="140" y="49" text-anchor="middle" fill="var(--accent)"></text>
+          </svg>
+          <div class="titlebar">
+            <h1 id="title"></h1>
+            <button id="favorite" title="收藏实验" aria-label="收藏实验" data-icon="bookmark"></button>
+            <div class="spacer"></div>
+            <button
+              id="before"
+              class="outline"
+              title="上一个实验"
+              aria-label="上一个实验"
+              data-icon="left"
+            ></button>
+            <button id="after" class="outline">
+              下一个实验
+              <i data-icon="right"></i>
+            </button>
+          </div>
+          <p id="summary"></p>
         </div>
-        <p id="summary"></p>
         <div id="examRun" hidden></div>
         <div id="scenarios"></div>
         <div class="columns">

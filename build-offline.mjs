@@ -13,11 +13,12 @@ html = html.replace(/\s*<link rel="stylesheet" href="style\.css"\s*\/>/i, '');
 html = html.replace(/\s*<script defer src="[^"]+"><\/script>/g, '');
 html = html.replaceAll('href="brand.svg"', `href="${brandData}"`);
 html = html.replaceAll('src="brand.svg"', `src="${brandData}"`);
-html = html.replace('</head>', `<style>\n${styles.replace(/<\/style/gi, '<\\/style')}\n</style>\n  </head>`);
+// Use callbacks so tokens such as $$ in the embedded sources stay literal.
+html = html.replace('</head>', () => `<style>\n${styles.replace(/<\/style/gi, '<\\/style')}\n</style>\n  </head>`);
 const scriptBlocks = scriptPaths.map((relativePath, index) =>
   `\n<script>\n/* ${relativePath} */\n${scripts[index].replace(/<\/script/gi, '<\\/script')}\n</script>`,
 ).join('\n');
-html = html.replace('</body>', `${scriptBlocks}\n</body>`);
+html = html.replace('</body>', () => `${scriptBlocks}\n</body>`);
 html = html.replace(/^[\t ]+$/gm, '');
 await writeFile(path.join(root, 'CS408Lab.html'), html, 'utf8');
 console.log(`Built CS408Lab.html with ${scriptPaths.length} scripts and ${Math.round(Buffer.byteLength(html) / 1024)} KB.`);

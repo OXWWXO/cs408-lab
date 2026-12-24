@@ -1,4 +1,4 @@
-<h1 align="center">CS408 Lab · 考研计算机可视化实验室</h1>
+<h1 align="center"><a href="https://oxwwxo.github.io/cs408-lab/"><img src="docs/readme/cover.png" width="100%" alt="CS408 Lab · 考研计算机可视化实验室"></a></h1>
 
 <p align="center">
   <strong>分支猜错一次，为什么同一段程序从 6 拍变成了 8 拍？</strong><br>
@@ -129,7 +129,7 @@ hit: ADD  R3,R4,R6
 
 下载仓库并解压，直接打开 `index.html`。也可以在项目目录运行 `py -3 -m http.server 8000 --bind 127.0.0.1`，再打开[本地实验室](http://127.0.0.1:8000/)。修改源码后运行 `node build-offline.mjs` 重建单文件离线版。
 
-在 Node.js 22 或更新版本中运行 `node --test`。启动本地服务后访问[浏览器回归页](http://127.0.0.1:8000/tests/smoke.html)，覆盖 1280 和 390 像素宽度下所有实验和例题，以及播放、手动选择、预测对比、收藏、搜索和自测。测试 iframe 使用临时状态，不覆盖学习记录。
+在 Node.js 22 或更新版本中运行 `node --test`。启动本地服务后访问[浏览器回归页](http://127.0.0.1:8000/tests/smoke.html)，覆盖 1280 和 390 像素宽度下所有实验和例题，以及播放、手动选择、预测对比、收藏、搜索和自测。在地址末尾加上 `#bundle` 可用同一套用例检查单文件版。测试 iframe 使用临时状态，不覆盖学习记录。
 
 - `labs.js` 定义实验目录和基础参数，`guide.js` 组织章节、笔记和自测。
 - `ds.js`、`architecture.js`、`os.js`、`net.js` 提供四科的教学案例和计算模型。
