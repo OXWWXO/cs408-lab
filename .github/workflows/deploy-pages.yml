@@ -25,7 +25,7 @@ jobs:
           mkdir -p _site/exams
           cp index.html CS408Lab.html brand.svg style.css *.js _site/
           cp exams/*.js _site/exams/
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
   deploy:
