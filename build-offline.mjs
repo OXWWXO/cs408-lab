@@ -9,6 +9,8 @@ const brandData = `data:image/svg+xml;base64,${brand.toString('base64')}`;
 const scriptPaths = [...html.matchAll(/<script defer src="([^"]+)"><\/script>/g)].map((match) => match[1]);
 const scripts = await Promise.all(scriptPaths.map((relativePath) => readFile(path.join(root, relativePath), 'utf8')));
 
+html = html.replace(/\s*<link rel="manifest" href="manifest\.json"\s*\/>/i, '');
+html = html.replace(/\s*<script data-pwa-sw>[\s\S]*?<\/script>/i, '');
 html = html.replace(/\s*<link rel="stylesheet" href="style\.css"\s*\/>/i, '');
 html = html.replace(/\s*<script defer src="[^"]+"><\/script>/g, '');
 html = html.replaceAll('href="brand.svg"', `href="${brandData}"`);

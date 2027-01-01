@@ -4,8 +4,17 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0f766e" />
+    <meta name="description" content="考研 408 可视化实验室：数据结构、计组、操作系统、计算机网络四科 24 章、33 个交互实验、154 个案例及 2017–2026 年 470 道真题分步解析。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="CS408 Lab · 考研计算机可视化实验室" />
+    <meta property="og:description" content="33 个交互实验、154 个案例与 470 道真题分步解析，打开网页就能练，支持离线安装与单文件下载。" />
+    <meta property="og:url" content="https://oxwwxo.github.io/cs408-lab/" />
+    <meta property="og:image" content="https://raw.githubusercontent.com/OXWWXO/cs408-lab/main/docs/readme/cover.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>408 Lab · 考研可视化实验室</title>
     <link rel="icon" href="brand.svg" type="image/svg+xml" />
+    <link rel="manifest" href="manifest.json" />
     <link rel="stylesheet" href="style.css" />
     <script defer src="core.js"></script>
     <script defer src="guide.js"></script>
@@ -208,5 +217,6 @@
       </div>
       <div id="results"></div>
     </dialog>
+    <script data-pwa-sw>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }</script>
   </body>
 </html>

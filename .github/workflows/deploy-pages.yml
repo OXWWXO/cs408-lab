@@ -14,8 +14,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - run: node build-offline.mjs
@@ -23,9 +23,9 @@ jobs:
         run: |
           rm -rf _site
           mkdir -p _site/exams
-          cp index.html CS408Lab.html brand.svg style.css *.js _site/
+          cp index.html CS408Lab.html brand.svg style.css manifest.json sw.js *.js _site/
           cp exams/*.js _site/exams/
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
   deploy:
@@ -37,4 +37,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

@@ -7,9 +7,19 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/OXWWXO/cs408-lab/actions/workflows/test.yml"><img src="https://github.com/OXWWXO/cs408-lab/actions/workflows/test.yml/badge.svg" alt="CS408 core checks"></a>
+  <a href="https://github.com/OXWWXO/cs408-lab/actions/workflows/deploy-pages.yml"><img src="https://github.com/OXWWXO/cs408-lab/actions/workflows/deploy-pages.yml/badge.svg" alt="Deploy GitHub Pages"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
+</p>
+
+<p align="center">
   <a href="https://oxwwxo.github.io/cs408-lab/"><strong>在线打开 CS408 Lab ↗</strong></a>　·　
   <a href="https://github.com/OXWWXO/cs408-lab/raw/refs/heads/main/CS408Lab.html"><strong>下载单文件离线版</strong></a>　·　
   <a href="#实验画廊">实验画廊</a>　·　<a href="https://oxwwxo.github.io/cs408-lab/#exams">历年真题</a>
+</p>
+
+<p align="center">
+  <sub>配套实验室：<a href="https://github.com/OXWWXO/math-lab">Math Lab（考研数学）</a> · <a href="https://github.com/OXWWXO/NetLab">NetLab（计网实验）</a> · <a href="https://github.com/OXWWXO/cs408-rag">CS408 RAG（真题助教）</a> · <a href="https://oxwwxo.github.io/">全部项目 ↗</a></sub>
 </p>
 
 [![分支误判第 3 拍，BEQ 在 EX 判定跳转，ADDI 和 SW 被标红清空](docs/readme/branch.png)](https://oxwwxo.github.io/cs408-lab/#pipeline/6/3)
