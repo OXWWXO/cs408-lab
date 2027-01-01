@@ -24,6 +24,25 @@
 
 [![分支误判第 3 拍，BEQ 在 EX 判定跳转，ADDI 和 SW 被标红清空](docs/readme/branch.png)](https://oxwwxo.github.io/cs408-lab/#pipeline/6/3)
 
+## 从真题跳进一次逐步推演
+
+![CS408 Lab 的 15 秒操作演示](docs/demo.gif)
+
+答题后打开「复习本」，可按到期、错题或收藏筛选，查看每节答对次数。答错立即重练，到期后答对按 1、3、7、14、30 天安排下一轮。导出 JSON 可迁移复习本和完成进度，同一条复习记录保留更新时间较晚的一份。数据仅保存在浏览器。
+
+按章节加载真题解析，首次全文搜索会读取全部章节。按入口直接引用的未压缩脚本统计，由 647 KiB 降至 397 KiB，不计动态章节与后台预缓存。首次联网需等缓存安装完成。每个站点仅清理自己的旧版本。修改题库后执行 `node build-offline.mjs` 生成目录、章节和单文件版。浏览器回归测试位于 `tests/browser.py`。
+
+### 实现与演进
+
+```mermaid
+flowchart LR
+真题索引 --> 章节题解 --> 实验推演 --> 随堂自测 --> 复习本
+```
+
+[更新日志](CHANGELOG.md) · [版本发布](https://github.com/OXWWXO/cs408-lab/releases) · [全部作品](https://oxwwxo.github.io/)
+
+**Roadmap**　扩展到真题答题记录，支持按科目复习。
+
 ## 从第 3 拍找回多出来的两拍
 
 点开 [五级指令流水线 · 分支误判](https://oxwwxo.github.io/cs408-lab/#pipeline/6/3)，先别按播放。看表格里两个红色的 ×，再看右侧这四条指令。

@@ -13,7 +13,7 @@ test('offline build embeds the app assets and all source scripts', async () => {
   assert.match(html, /data:image\/svg\+xml;base64,/);
   assert.doesNotMatch(html, /<script defer src=/);
   assert.doesNotMatch(html, /<link rel="stylesheet" href=/);
-  assert.equal((html.match(/<script>/g) || []).length, 20);
+  assert.equal((html.match(/<script>/g) || []).length, 22);
   assert.match(html, /历年真题/);
   assert.match(html, /CS408/);
 });

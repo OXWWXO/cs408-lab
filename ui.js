@@ -697,6 +697,7 @@
       })
       .join('');
   }
+  const logQuiz = reviewBook('cs408', experiments.map(x=>({id:x.id,raw:x.id,name:x.name})),()=>current.id,['cs408-done','cs408-stars']);
   function study() {
     const c = chapters[current.chapter],
       ans = answers[c.id];
@@ -741,6 +742,7 @@
         (e.onclick = () => {
           answers[c.id] = +e.dataset.answer;
           save('answers', answers);
+          logQuiz(answers[c.id]===c.answer);
           study();
           $('study').querySelectorAll('button')[answers[c.id]].focus({ preventScroll: true });
         }),
@@ -931,8 +933,13 @@
             '</a>',
         ),
     );
+    if(q && splitExams && EXAM_BANK.some(x=>!x.steps)){
+      Promise.all([...new Set(EXAM_BANK.map(x=>x.chapter))].map(loadChapter))
+        .then(()=>{if($('query').value.trim().toLowerCase()===q && EXAM_BANK.every(x=>x.steps))search()})
+        .catch(()=>{$('results').append('部分题解未加载')});
+    }
     const examMatches = !q ? [] : EXAM_BANK.filter((x) =>
-      matches([x.id, x.title, x.subject, x.prompt, ...x.steps].join(' ')),
+      matches([x.id, x.title, x.subject, x.prompt, ...(x.steps||[])].join(' ')),
     ).slice(0, 12).map((x) =>
       '<a data-exam-subject="' + x.key + '" href="#exam/' + x.year + '/' + x.number + '">' + icon('book') +
       '<div><strong>' + x.year + ' · 第 ' + x.number + ' 题 · ' + esc(x.title) + '</strong><small>' + x.subject + ' · 真题逐步解析</small></div>' + icon('right') + '</a>',

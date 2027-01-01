@@ -2408,3 +2408,14 @@ nav a.active:after { height: 2px; }
   font: 700 18px var(--mono);
   vertical-align: middle;
 }
+
+#openReview,#reviewBook button{font:inherit;font-size:13px;white-space:nowrap;border:1px solid #729b97;border-radius:8px;padding:6px 10px;background:#edf8f6;color:#125750;cursor:pointer;width:auto;height:auto}
+#reviewBook{width:min(500px,90vw);max-height:85dvh;padding:22px;border:0;border-radius:16px;background:#fff;color:#223837;text-align:left;font:14px/1.7 system-ui}
+#reviewBook::backdrop{background:#10252388}
+#reviewBook form{float:right}
+#reviewBook nav,#reviewBook footer{display:flex;gap:6px;flex-wrap:wrap;align-items:center;position:static}
+#reviewBook button:disabled{background:#125750;color:white}
+#reviewBook ol{padding:0;max-height:40vh;overflow:auto}
+#reviewBook li{list-style:none;border-bottom:1px solid #dbeae9;padding:9px 0;color:#536766}
+#reviewBook a{color:#125750;font-weight:650}
+#reviewBook input{max-width:190px}

@@ -1,11 +1,15 @@
 'use strict';
-const EXAM_GROUPS = [
+const splitExams=typeof examCatalog!=='undefined';
+function hydrateExam(rows){
+  for(const row of rows)Object.assign(EXAM_BANK.find(q=>q.id===row.id),row);
+}
+const EXAM_GROUPS = splitExams ? examCatalog.groups : [
   ['data', '数据结构', EXAM_DS, PROMPTS_DS],
   ['arch', '计算机组成原理', EXAM_ARCH, PROMPTS_ARCH],
   ['os', '操作系统', EXAM_OS, PROMPTS_OS],
   ['net', '计算机网络', EXAM_NET, PROMPTS_NET],
 ];
-const EXAM_BANK = EXAM_GROUPS.flatMap(([key, subject, records, prompts]) =>
+const EXAM_BANK = splitExams ? examCatalog.catalog : EXAM_GROUPS.flatMap(([key, subject, records, prompts]) =>
   Object.entries(records).map(([id, record]) => {
     const [chapter, lab, title, ...steps] = record;
     const [year, number] = id.split('-').map(Number);
@@ -127,6 +131,14 @@ function renderExamLibrary([view, year, subject, field, value]) {
   const esc = Visual.esc;
   if (view === 'exam') {
     const q = EXAM_BANK.find(x => x.id === `${year}-${subject}`);
+    if(q && !q.steps){
+      const hash=location.hash;
+      root.innerHTML='<h1>正在载入题解…</h1>';
+      loadChapter(q.chapter).then(()=>{
+        if(location.hash===hash){renderExamDetail(root,q);document.title=q.title+' · 408 Lab';}
+      }).catch(()=>{if(location.hash===hash)root.innerHTML='<h1>章节未载入，请联网刷新</h1>';});
+      return;
+    }
     if (q) return renderExamDetail(root, q);
     root.innerHTML = '<h1>未找到本题</h1><a href="#exams">返回真题库</a>';
     return;
@@ -154,7 +166,7 @@ function renderExamLibrary([view, year, subject, field, value]) {
     <div class="exam-grid">${list.map(q => `
       <a class="card exam-item" href="${examHref(q)}">
         ${examMeta(q)}
-        <h2>${esc(q.title)}</h2><p>${esc(chapters[q.chapter].name)} · ${q.steps.length} 个推导步骤</p>
+        <h2>${esc(q.title)}</h2><p>${esc(chapters[q.chapter].name)} · ${q.count ?? q.steps.length} 个推导步骤</p>
         <b${q.run ? ' class="exam-runnable"' : ''}>${q.run ? '分步解析与实验' : '打开分步解析'} →</b>
       </a>`).join('') || '<p class="card exam-empty">没有符合筛选条件的题目。<a href="#exams">清除筛选</a></p>'}</div>`;
   const yearSelect = document.getElementById('examYear');

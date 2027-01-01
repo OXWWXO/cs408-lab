@@ -2426,6 +2426,17 @@ nav a.active:after { height: 2px; }
   vertical-align: middle;
 }
 
+#openReview,#reviewBook button{font:inherit;font-size:13px;white-space:nowrap;border:1px solid #729b97;border-radius:8px;padding:6px 10px;background:#edf8f6;color:#125750;cursor:pointer;width:auto;height:auto}
+#reviewBook{width:min(500px,90vw);max-height:85dvh;padding:22px;border:0;border-radius:16px;background:#fff;color:#223837;text-align:left;font:14px/1.7 system-ui}
+#reviewBook::backdrop{background:#10252388}
+#reviewBook form{float:right}
+#reviewBook nav,#reviewBook footer{display:flex;gap:6px;flex-wrap:wrap;align-items:center;position:static}
+#reviewBook button:disabled{background:#125750;color:white}
+#reviewBook ol{padding:0;max-height:40vh;overflow:auto}
+#reviewBook li{list-style:none;border-bottom:1px solid #dbeae9;padding:9px 0;color:#536766}
+#reviewBook a{color:#125750;font-weight:650}
+#reviewBook input{max-width:190px}
+
 </style>
   </head>
   <body>
@@ -2493,7 +2504,7 @@ nav a.active:after { height: 2px; }
           </svg>
           <div class="titlebar">
             <h1 id="title"></h1>
-            <button id="favorite" title="收藏实验" aria-label="收藏实验" data-icon="bookmark"></button>
+            <button id="openReview">复习本</button><button id="favorite" title="收藏实验" aria-label="收藏实验" data-icon="bookmark"></button>
             <div class="spacer"></div>
             <button
               id="before"
@@ -8069,6 +8080,22 @@ if (typeof module !== 'undefined') module.exports = extendNet;
 </script>
 
 <script>
+/* chapters.js */
+const loadingChapters=new Map();
+function loadChapter(index){
+  if(!loadingChapters.has(index)) loadingChapters.set(index,new Promise((resolve,reject)=>{
+    const s=document.createElement('script');
+    s.src='chapters/'+index+'.js';
+    s.onload=()=>{s.remove();resolve()};
+    s.onerror=()=>{loadingChapters.delete(index);s.remove();reject(Error('章节加载失败'))};
+    document.head.append(s);
+  }));
+  return loadingChapters.get(index);
+}
+
+</script>
+
+<script>
 /* exams/ds.js */
 'use strict';
 // 2017—2026 年数据结构题。每条为 [章节, 实验 ID, 主题, ...推导步骤]。
@@ -9792,13 +9819,17 @@ if (typeof module !== 'undefined') module.exports = EXAM_RUNS;
 <script>
 /* exam.js */
 'use strict';
-const EXAM_GROUPS = [
+const splitExams=typeof examCatalog!=='undefined';
+function hydrateExam(rows){
+  for(const row of rows)Object.assign(EXAM_BANK.find(q=>q.id===row.id),row);
+}
+const EXAM_GROUPS = splitExams ? examCatalog.groups : [
   ['data', '数据结构', EXAM_DS, PROMPTS_DS],
   ['arch', '计算机组成原理', EXAM_ARCH, PROMPTS_ARCH],
   ['os', '操作系统', EXAM_OS, PROMPTS_OS],
   ['net', '计算机网络', EXAM_NET, PROMPTS_NET],
 ];
-const EXAM_BANK = EXAM_GROUPS.flatMap(([key, subject, records, prompts]) =>
+const EXAM_BANK = splitExams ? examCatalog.catalog : EXAM_GROUPS.flatMap(([key, subject, records, prompts]) =>
   Object.entries(records).map(([id, record]) => {
     const [chapter, lab, title, ...steps] = record;
     const [year, number] = id.split('-').map(Number);
@@ -9920,6 +9951,14 @@ function renderExamLibrary([view, year, subject, field, value]) {
   const esc = Visual.esc;
   if (view === 'exam') {
     const q = EXAM_BANK.find(x => x.id === `${year}-${subject}`);
+    if(q && !q.steps){
+      const hash=location.hash;
+      root.innerHTML='<h1>正在载入题解…</h1>';
+      loadChapter(q.chapter).then(()=>{
+        if(location.hash===hash){renderExamDetail(root,q);document.title=q.title+' · 408 Lab';}
+      }).catch(()=>{if(location.hash===hash)root.innerHTML='<h1>章节未载入，请联网刷新</h1>';});
+      return;
+    }
     if (q) return renderExamDetail(root, q);
     root.innerHTML = '<h1>未找到本题</h1><a href="#exams">返回真题库</a>';
     return;
@@ -9947,7 +9986,7 @@ function renderExamLibrary([view, year, subject, field, value]) {
     <div class="exam-grid">${list.map(q => `
       <a class="card exam-item" href="${examHref(q)}">
         ${examMeta(q)}
-        <h2>${esc(q.title)}</h2><p>${esc(chapters[q.chapter].name)} · ${q.steps.length} 个推导步骤</p>
+        <h2>${esc(q.title)}</h2><p>${esc(chapters[q.chapter].name)} · ${q.count ?? q.steps.length} 个推导步骤</p>
         <b${q.run ? ' class="exam-runnable"' : ''}>${q.run ? '分步解析与实验' : '打开分步解析'} →</b>
       </a>`).join('') || '<p class="card exam-empty">没有符合筛选条件的题目。<a href="#exams">清除筛选</a></p>'}</div>`;
   const yearSelect = document.getElementById('examYear');
@@ -10490,6 +10529,94 @@ const Visual = (() => {
   }
   return { render, esc };
 })();
+
+</script>
+
+<script>
+/* review.js */
+// Records are keyed by the route, never by display order.
+function reviewBook(site, catalog, active, progressKeys) {
+  const key = site + '.review.v1', day = 86400000;
+  let records = {}, filter = '全部', volatile = false;
+  try { records = JSON.parse(localStorage.getItem(key) || '{}') || {}; }
+  catch { volatile = true; }
+  const dialog = document.createElement('dialog');
+  dialog.id = 'reviewBook';
+  dialog.innerHTML = `<form method="dialog"><button>关闭</button></form>
+    <h2>复习本</h2><p></p><nav></nav><ol></ol>
+    <footer><button>导出记录</button> <label>导入并合并 <input type="file" accept=".json"></label></footer>
+    <small>答对后按 1、3、7、14、30 天复习。答错立即重练。同一天重复答对只计一个间隔。</small>`;
+  document.body.append(dialog);
+  const get = s => dialog.querySelector(s);
+  function save() {
+    try { localStorage.setItem(key, JSON.stringify(records)); volatile = false; }
+    catch { volatile = true; }
+  }
+  function render() {
+    const now = Date.now(), rows = catalog.filter(x => records[x.id]);
+    const due = x => records[x.id].n && records[x.id].due <= now;
+    get('p').textContent = '练习过 ' + rows.filter(x=>records[x.id].n).length + ' / ' + catalog.length +
+      '   ·   到期 ' + rows.filter(due).length + '   ·   连续答对三轮 ' + rows.filter(x=>records[x.id].level>=3).length +
+      (volatile ? '   当前仅保存在内存，请及时导出' : '');
+    const nav = get('nav'), list = get('ol');
+    nav.replaceChildren(); list.replaceChildren();
+    function button(text, fn) {
+      const b = document.createElement('button'); b.textContent=text; b.onclick=fn; nav.append(b); return b;
+    }
+    const filters = {全部:()=>true, 到期:due, 错题:x=>records[x.id].wrong, 收藏:x=>records[x.id].star};
+    for (const name of Object.keys(filters)) button(name,()=>{filter=name;render()}).disabled=filter===name;
+    const id = active();
+    button(records[id]?.star?'★ 取消收藏':'☆ 收藏本节',()=>{
+      const r = records[id] ||= {n:0,correct:0,level:0,due:0};
+      r.star=!r.star; r.updated=Date.now(); save(); render();
+    });
+    for (const x of rows.filter(filters[filter]).sort((a,b)=>records[a.id].due-records[b.id].due)) {
+      const r=records[x.id], li=document.createElement('li'), a=document.createElement('a');
+      a.href='#'+x.id; a.textContent=(r.star?'★ ':'')+x.name; a.onclick=()=>dialog.close();
+      li.append(a, document.createElement('br'), r.n ? '答对 '+r.correct+'/'+r.n+' · '+(due(x)?'现在重练':new Date(r.due).toLocaleDateString()+' 复习'):'尚未答题');
+      list.append(li);
+    }
+    if (!list.children.length) list.textContent='暂无记录，完成随堂题后会自动加入。';
+  }
+  document.getElementById('openReview').onclick=()=>{render();dialog.showModal()};
+  get('footer button').onclick=()=>{
+    const progress={};
+    try { for(const k of progressKeys) progress[k]=JSON.parse(localStorage.getItem(k)||'[]'); } catch {}
+    const a=document.createElement('a');
+    a.download=key+'.json'; a.href=URL.createObjectURL(new Blob([JSON.stringify({key,records,progress})],{type:'application/json'}));
+    a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  };
+  get('input').onchange=async e=>{
+    const f=e.target.files[0]; if(!f)return; e.target.value='';
+    try {
+      if(f.size>1000000) throw Error();
+      const data=JSON.parse(await f.text()), merged={...records};
+      if(data.key!==key || !data.records || Array.isArray(data.records) || typeof data.records!=='object') throw Error();
+      for(const [id,r] of Object.entries(data.records)){
+        if(!catalog.some(x=>x.id===id) || ![r.n,r.correct,r.level,r.due,r.updated].every(v=>Number.isSafeInteger(v)&&v>=0)
+          || r.level>5 || r.correct>r.n || r.due>8640000000000000 || r.updated>Date.now()+day) throw Error();
+        if(!merged[id] || r.updated>merged[id].updated) merged[id]={n:r.n,correct:r.correct,level:r.level,due:r.due,updated:r.updated,wrong:r.wrong===true,star:r.star===true};
+      }
+      const updates=progressKeys.map(k=>{
+        const incoming=data.progress[k];
+        if(!Array.isArray(incoming)||incoming.some(v=>!catalog.some(x=>x.raw===v))) throw Error();
+        return [k,JSON.stringify([...new Set([...JSON.parse(localStorage.getItem(k)||'[]'),...incoming])])];
+      });
+      for(const [k,v] of updates) localStorage.setItem(k,v);
+      records=merged; save(); render(); if(!volatile)location.reload();
+    }catch{get('p').textContent='导入失败，请检查站点、文件格式或存储空间。'}
+  };
+  return ok=>{
+    const id=active(), now=Date.now(), r=records[id] ||= {n:0,correct:0,level:0,due:0};
+    r.n++; r.updated=now; r.wrong=!ok;
+    if(!ok){r.level=0;r.due=now;}
+    else {
+      r.correct++;
+      if(now>=r.due){r.due=now+day*[1,3,7,14,30][Math.min(r.level,4)];r.level=Math.min(5,r.level+1);}
+    }
+    save();
+  };
+}
 
 </script>
 
@@ -11194,6 +11321,7 @@ const Visual = (() => {
       })
       .join('');
   }
+  const logQuiz = reviewBook('cs408', experiments.map(x=>({id:x.id,raw:x.id,name:x.name})),()=>current.id,['cs408-done','cs408-stars']);
   function study() {
     const c = chapters[current.chapter],
       ans = answers[c.id];
@@ -11238,6 +11366,7 @@ const Visual = (() => {
         (e.onclick = () => {
           answers[c.id] = +e.dataset.answer;
           save('answers', answers);
+          logQuiz(answers[c.id]===c.answer);
           study();
           $('study').querySelectorAll('button')[answers[c.id]].focus({ preventScroll: true });
         }),
@@ -11428,8 +11557,13 @@ const Visual = (() => {
             '</a>',
         ),
     );
+    if(q && splitExams && EXAM_BANK.some(x=>!x.steps)){
+      Promise.all([...new Set(EXAM_BANK.map(x=>x.chapter))].map(loadChapter))
+        .then(()=>{if($('query').value.trim().toLowerCase()===q && EXAM_BANK.every(x=>x.steps))search()})
+        .catch(()=>{$('results').append('部分题解未加载')});
+    }
     const examMatches = !q ? [] : EXAM_BANK.filter((x) =>
-      matches([x.id, x.title, x.subject, x.prompt, ...x.steps].join(' ')),
+      matches([x.id, x.title, x.subject, x.prompt, ...(x.steps||[])].join(' ')),
     ).slice(0, 12).map((x) =>
       '<a data-exam-subject="' + x.key + '" href="#exam/' + x.year + '/' + x.number + '">' + icon('book') +
       '<div><strong>' + x.year + ' · 第 ' + x.number + ' 题 · ' + esc(x.title) + '</strong><small>' + x.subject + ' · 真题逐步解析</small></div>' + icon('right') + '</a>',

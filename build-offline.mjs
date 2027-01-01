@@ -3,6 +3,28 @@ import path from 'node:path';
 
 const root = process.cwd();
 let html = await readFile(path.join(root, 'index.html'), 'utf8');
+import vm from 'node:vm';
+import { mkdir } from 'node:fs/promises';
+const sources=[
+  "exams/ds.js",
+  "exams/prompts-ds.js",
+  "exams/prompts-arch.js",
+  "exams/arch.js",
+  "exams/os.js",
+  "exams/prompts-os.js",
+  "exams/net.js",
+  "exams/prompts-net.js"
+];
+const records = await Promise.all([...sources,'exams/runs.js','exam.js'].map(f=>readFile(f,'utf8')));
+const {bank,groups}=vm.runInNewContext(records.join('\n')+';({bank:EXAM_BANK,groups:EXAM_GROUPS})');
+await mkdir('chapters',{recursive:true});
+for(const index of new Set(bank.map(q=>q.chapter))){
+  const payload=bank.filter(q=>q.chapter===index).map(({id,prompt,steps})=>({id,prompt,steps}));
+  await writeFile('chapters/'+index+'.js','hydrateExam('+JSON.stringify(payload)+');\n');
+}
+const catalog=bank.map(({prompt,steps,...q})=>({...q,count:steps.length}));
+await writeFile('catalog.js','const examCatalog='+JSON.stringify({catalog,groups:groups.map(g=>g.slice(0,2))})+';\n');
+html=html.replace('<script defer src="catalog.js"></script>',()=>sources.map(f=>'<script defer src="'+f+'"></script>').join('\n'));
 const styles = await readFile(path.join(root, 'style.css'), 'utf8');
 const brand = await readFile(path.join(root, 'brand.svg'));
 const brandData = `data:image/svg+xml;base64,${brand.toString('base64')}`;

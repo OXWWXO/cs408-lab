@@ -25,6 +25,7 @@ jobs:
           mkdir -p _site/exams
           cp index.html CS408Lab.html brand.svg style.css manifest.json sw.js *.js _site/
           cp exams/*.js _site/exams/
+          cp -r chapters _site/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
