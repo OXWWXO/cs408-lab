@@ -34,10 +34,7 @@
 
 ### 实现与演进
 
-```mermaid
-flowchart LR
-真题索引 --> 章节题解 --> 实验推演 --> 随堂自测 --> 复习本
-```
+![真题索引 → 章节题解 → 实验推演 → 随堂自测 → 复习本](docs/architecture.svg)
 
 [更新日志](CHANGELOG.md) · [版本发布](https://github.com/OXWWXO/cs408-lab/releases) · [全部作品](https://oxwwxo.github.io/)
 
