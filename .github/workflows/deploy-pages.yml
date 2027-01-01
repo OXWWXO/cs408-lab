@@ -19,9 +19,15 @@ jobs:
         with:
           node-version: '22'
       - run: node build-offline.mjs
+      - name: Stage static site
+        run: |
+          rm -rf _site
+          mkdir -p _site/exams
+          cp index.html CS408Lab.html brand.svg style.css *.js _site/
+          cp exams/*.js _site/exams/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
   deploy:
     environment:
       name: github-pages
