@@ -1,30 +1,30 @@
 :root {
-  --accent: #426923;
-  --emphasis: #345719;
-  --pale: #eaf4d9;
-  --bright: #72a32d;
-  --ring: #91ad69;
+  --accent: #304c8b;
+  --emphasis: #233967;
+  --pale: #eaf0fc;
+  --bright: #4970bd;
+  --ring: #7994c8;
   --orange: #ae500c;
   --violet: #68439d;
   --cyan: #00637b;
   --number: #854409;
   --warm: #ffeddb;
-  --paper: #fff;
-  --back: #eff1eb;
-  --ink: #181e19;
-  --body: #35433c;
-  --muted: #59655f;
-  --edge: #d5dcd2;
-  --strong: #c0cbbf;
-  --field: #f7f9f4;
-  --dots: #cfd7cb;
-  --hair: #a3b5a4;
+  --paper: #fffef9;
+  --back: #f7f3ea;
+  --ink: #232839;
+  --body: #373f52;
+  --muted: #62616b;
+  --edge: #d9d4c9;
+  --strong: #beb8ad;
+  --field: #fcfaf5;
+  --dots: #d9d5cc;
+  --hair: #a2abbc;
   --red: #b32d48;
-  --action: #c0f65b;
-  --action-ink: #1a2509;
+  --action: #ffcf75;
+  --action-ink: #33260f;
   --top: 64px;
   --side: 246px;
-  --radius: 8px;
+  --radius: 4px;
   --mono: 'Cascadia Mono', Consolas, monospace;
   color-scheme: light;
   font:
@@ -37,24 +37,24 @@
 }
 .dark {
   color-scheme: dark;
-  --accent: #bff56a;
-  --emphasis: #c6f886;
-  --pale: #2a3624;
-  --bright: #bff56a;
-  --ring: #6d8e46;
+  --accent: #99c0ff;
+  --emphasis: #c5deff;
+  --pale: #263856;
+  --bright: #99c0ff;
+  --ring: #6989bf;
   --orange: #ffac68;
   --violet: #c5afff;
   --cyan: #86dcf7;
   --number: #ffca8c;
   --warm: #432e21;
-  --paper: #1c2023;
-  --back: #121517;
+  --paper: #1e2431;
+  --back: #141924;
   --ink: #f1f4f3;
   --body: #ccd2d3;
   --muted: #a0abae;
   --edge: #343b3e;
   --strong: #444e51;
-  --field: #161a1c;
+  --field: #181e2c;
   --dots: #303638;
   --hair: #637176;
   --red: #ff8990;
@@ -458,7 +458,7 @@ h1 {
   font-weight: 700;
 }
 .primary:hover:not(:disabled) {
-  background: #d4ff87;
+  background: #ffde9f;
   color: var(--action-ink);
 }
 .primary .icon,
@@ -2241,7 +2241,56 @@ textarea {
   .exam-trace > summary { gap: 5px; padding: 12px; font-size: 13px; }
 }
 
-/* Instrument header and subject identification */
+/* Squared paper, ruled index tabs and a vermilion notebook stamp. */
+body {
+  --rule: color-mix(in srgb, var(--accent) 6%, transparent);
+  background-image: linear-gradient(var(--rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 22px 22px;
+  min-height: 100vh;
+}
+.card { box-shadow: 0 2px var(--paper), 0 3px var(--edge); }
+#title, #library h1 { font-family: Georgia, "Songti SC", SimSun, serif; }
+#experiment .lab-id {
+  color: var(--red);
+  border: 1px solid;
+  padding: 4px 7px;
+  transform: rotate(-3deg);
+}
+#courses .course { border-left: 4px solid var(--subject); border-radius: 0; }
+#courses .links .check { color: #117760; }
+.dark #courses .links .check { color: #70edce; }
+.desk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 10px 0 16px;
+  padding: 7px 10px;
+  border-block: 1px solid var(--strong);
+  background: var(--paper);
+  font-size: 13px;
+}
+.desk :is(a,button) {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  padding: 5px 8px;
+  line-height: 1.5;
+  white-space: normal;
+  color: var(--accent);
+  border-radius: 2px;
+}
+.desk :is(a,button):hover { text-decoration: underline; }
+.desk #pinStep { color: var(--number); background: var(--warm); }
+.desk #resumeStep { background: var(--pale); }
+#pinStatus { color: var(--muted); }
+#pinStatus:empty { display: none; }
+@media(max-width:600px) {
+  .desk { padding: 6px; gap: 4px; font-size: 12px; }
+  .desk #resumeStep { order: 1; }
+}
+
 .heading {
   position: relative;
   isolation: isolate;
@@ -2410,7 +2459,7 @@ nav a.active:after { height: 2px; }
 }
 
 #openReview,#reviewBook button{font:inherit;font-size:13px;white-space:nowrap;border:1px solid #729b97;border-radius:8px;padding:6px 10px;background:#edf8f6;color:#125750;cursor:pointer;width:auto;height:auto}
-#reviewBook{width:min(500px,90vw);max-height:85dvh;padding:22px;border:0;border-radius:16px;background:#fff;color:#223837;text-align:left;font:14px/1.7 system-ui}
+#reviewBook{width:min(500px,90vw);max-height:85dvh;padding:22px;border:0;border-radius:16px;background:#fffef9;color:#223837;text-align:left;font:14px/1.7 system-ui}
 #reviewBook::backdrop{background:#10252388}
 #reviewBook form{float:right}
 #reviewBook nav,#reviewBook footer{display:flex;gap:6px;flex-wrap:wrap;align-items:center;position:static}

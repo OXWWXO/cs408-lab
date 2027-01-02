@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="zh-CN" class="dark">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#0f766e" />
+    <meta name="theme-color" content="#334d86" />
     <meta name="description" content="考研 408 可视化实验室：数据结构、计组、操作系统、计算机网络四科 24 章、33 个交互实验、154 个案例及 2017–2026 年 470 道真题分步解析。" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="CS408 Lab · 考研计算机可视化实验室" />
@@ -13,35 +13,35 @@
     <meta property="og:image" content="https://raw.githubusercontent.com/OXWWXO/cs408-lab/main/docs/readme/cover.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <title>408 Lab · 考研可视化实验室</title>
-    <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDAgNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+DQogIDxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjgiIGZpbGw9IiNjMGY2NWIiLz4NCiAgPHBhdGggZD0ibTcgMTAgMTAgMTAtMTAgMTBoN2wxMC0xMEwxNCAxMHptMTIgMCAxMCAxMC0xMCAxMGg3bDEwLTEwLTEwLTEweiIgZmlsbD0iIzE1MTkxNSIvPg0KPC9zdmc+DQo=" type="image/svg+xml" />
+    <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDAgNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgPHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iOCIgZmlsbD0iIzMwNGM4YiIvPgogIDxyZWN0IHg9IjkiIHk9IjYiIHdpZHRoPSIyMyIgaGVpZ2h0PSIyOCIgcng9IjIiIGZpbGw9IiNmZmZhZjAiLz4KICA8cGF0aCBkPSJNMTUgN3YyNiIgc3Ryb2tlPSIjZDk1ZTRhIi8+CiAgPHBhdGggZD0iTTE4IDE1aDExbS0xMSA1aDExbS0xMSA1aDciIHN0cm9rZT0iIzc5OTRjOCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KICA8cGF0aCBkPSJNNyAxMmg1TTcgMjBoNU03IDI4aDUiIHN0cm9rZT0iI2ZmY2Y3NSIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4NCg==" type="image/svg+xml" />
   <style>
 :root {
-  --accent: #426923;
-  --emphasis: #345719;
-  --pale: #eaf4d9;
-  --bright: #72a32d;
-  --ring: #91ad69;
+  --accent: #304c8b;
+  --emphasis: #233967;
+  --pale: #eaf0fc;
+  --bright: #4970bd;
+  --ring: #7994c8;
   --orange: #ae500c;
   --violet: #68439d;
   --cyan: #00637b;
   --number: #854409;
   --warm: #ffeddb;
-  --paper: #fff;
-  --back: #eff1eb;
-  --ink: #181e19;
-  --body: #35433c;
-  --muted: #59655f;
-  --edge: #d5dcd2;
-  --strong: #c0cbbf;
-  --field: #f7f9f4;
-  --dots: #cfd7cb;
-  --hair: #a3b5a4;
+  --paper: #fffef9;
+  --back: #f7f3ea;
+  --ink: #232839;
+  --body: #373f52;
+  --muted: #62616b;
+  --edge: #d9d4c9;
+  --strong: #beb8ad;
+  --field: #fcfaf5;
+  --dots: #d9d5cc;
+  --hair: #a2abbc;
   --red: #b32d48;
-  --action: #c0f65b;
-  --action-ink: #1a2509;
+  --action: #ffcf75;
+  --action-ink: #33260f;
   --top: 64px;
   --side: 246px;
-  --radius: 8px;
+  --radius: 4px;
   --mono: 'Cascadia Mono', Consolas, monospace;
   color-scheme: light;
   font:
@@ -54,24 +54,24 @@
 }
 .dark {
   color-scheme: dark;
-  --accent: #bff56a;
-  --emphasis: #c6f886;
-  --pale: #2a3624;
-  --bright: #bff56a;
-  --ring: #6d8e46;
+  --accent: #99c0ff;
+  --emphasis: #c5deff;
+  --pale: #263856;
+  --bright: #99c0ff;
+  --ring: #6989bf;
   --orange: #ffac68;
   --violet: #c5afff;
   --cyan: #86dcf7;
   --number: #ffca8c;
   --warm: #432e21;
-  --paper: #1c2023;
-  --back: #121517;
+  --paper: #1e2431;
+  --back: #141924;
   --ink: #f1f4f3;
   --body: #ccd2d3;
   --muted: #a0abae;
   --edge: #343b3e;
   --strong: #444e51;
-  --field: #161a1c;
+  --field: #181e2c;
   --dots: #303638;
   --hair: #637176;
   --red: #ff8990;
@@ -475,7 +475,7 @@ h1 {
   font-weight: 700;
 }
 .primary:hover:not(:disabled) {
-  background: #d4ff87;
+  background: #ffde9f;
   color: var(--action-ink);
 }
 .primary .icon,
@@ -2258,7 +2258,56 @@ textarea {
   .exam-trace > summary { gap: 5px; padding: 12px; font-size: 13px; }
 }
 
-/* Instrument header and subject identification */
+/* Squared paper, ruled index tabs and a vermilion notebook stamp. */
+body {
+  --rule: color-mix(in srgb, var(--accent) 6%, transparent);
+  background-image: linear-gradient(var(--rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 22px 22px;
+  min-height: 100vh;
+}
+.card { box-shadow: 0 2px var(--paper), 0 3px var(--edge); }
+#title, #library h1 { font-family: Georgia, "Songti SC", SimSun, serif; }
+#experiment .lab-id {
+  color: var(--red);
+  border: 1px solid;
+  padding: 4px 7px;
+  transform: rotate(-3deg);
+}
+#courses .course { border-left: 4px solid var(--subject); border-radius: 0; }
+#courses .links .check { color: #117760; }
+.dark #courses .links .check { color: #70edce; }
+.desk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 10px 0 16px;
+  padding: 7px 10px;
+  border-block: 1px solid var(--strong);
+  background: var(--paper);
+  font-size: 13px;
+}
+.desk :is(a,button) {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  padding: 5px 8px;
+  line-height: 1.5;
+  white-space: normal;
+  color: var(--accent);
+  border-radius: 2px;
+}
+.desk :is(a,button):hover { text-decoration: underline; }
+.desk #pinStep { color: var(--number); background: var(--warm); }
+.desk #resumeStep { background: var(--pale); }
+#pinStatus { color: var(--muted); }
+#pinStatus:empty { display: none; }
+@media(max-width:600px) {
+  .desk { padding: 6px; gap: 4px; font-size: 12px; }
+  .desk #resumeStep { order: 1; }
+}
+
 .heading {
   position: relative;
   isolation: isolate;
@@ -2427,7 +2476,7 @@ nav a.active:after { height: 2px; }
 }
 
 #openReview,#reviewBook button{font:inherit;font-size:13px;white-space:nowrap;border:1px solid #729b97;border-radius:8px;padding:6px 10px;background:#edf8f6;color:#125750;cursor:pointer;width:auto;height:auto}
-#reviewBook{width:min(500px,90vw);max-height:85dvh;padding:22px;border:0;border-radius:16px;background:#fff;color:#223837;text-align:left;font:14px/1.7 system-ui}
+#reviewBook{width:min(500px,90vw);max-height:85dvh;padding:22px;border:0;border-radius:16px;background:#fffef9;color:#223837;text-align:left;font:14px/1.7 system-ui}
 #reviewBook::backdrop{background:#10252388}
 #reviewBook form{float:right}
 #reviewBook nav,#reviewBook footer{display:flex;gap:6px;flex-wrap:wrap;align-items:center;position:static}
@@ -2443,7 +2492,7 @@ nav a.active:after { height: 2px; }
     <header>
       <button id="menu" aria-label="展开实验目录" data-icon="menu"></button>
       <a href="#heap" class="brand">
-        <img src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDAgNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+DQogIDxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjgiIGZpbGw9IiNjMGY2NWIiLz4NCiAgPHBhdGggZD0ibTcgMTAgMTAgMTAtMTAgMTBoN2wxMC0xMEwxNCAxMHptMTIgMCAxMCAxMC0xMCAxMGg3bDEwLTEwLTEwLTEweiIgZmlsbD0iIzE1MTkxNSIvPg0KPC9zdmc+DQo=" alt="" />
+        <img src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDAgNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgPHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iOCIgZmlsbD0iIzMwNGM4YiIvPgogIDxyZWN0IHg9IjkiIHk9IjYiIHdpZHRoPSIyMyIgaGVpZ2h0PSIyOCIgcng9IjIiIGZpbGw9IiNmZmZhZjAiLz4KICA8cGF0aCBkPSJNMTUgN3YyNiIgc3Ryb2tlPSIjZDk1ZTRhIi8+CiAgPHBhdGggZD0iTTE4IDE1aDExbS0xMSA1aDExbS0xMSA1aDciIHN0cm9rZT0iIzc5OTRjOCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KICA8cGF0aCBkPSJNNyAxMmg1TTcgMjBoNU03IDI4aDUiIHN0cm9rZT0iI2ZmY2Y3NSIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4NCg==" alt="" />
         408
         <span>Lab</span>
       </a>
@@ -2519,6 +2568,12 @@ nav a.active:after { height: 2px; }
             </button>
           </div>
           <p id="summary"></p>
+        </div>
+        <div class="desk" role="group" aria-label="学习便签">
+          <button id="pinStep" title="在本机保存当前演示参数和步骤，再次标记会覆盖旧记录">标记这一步</button>
+          <button id="resumeStep" hidden></button>
+          <a id="practiceOne" hidden></a>
+          <span id="pinStatus" role="status"></span>
         </div>
         <div id="examRun" hidden></div>
         <div id="scenarios"></div>
@@ -10686,7 +10741,7 @@ function reviewBook(site, catalog, active, progressKeys) {
       localStorage.setItem('cs408-' + key, JSON.stringify(v));
     } catch {}
   }
-  let dark = read('dark', true),
+  let dark = read('dark', false),
     stars = read('stars', []),
     completed = read('done', []),
     answers = read('answers', {});
@@ -11445,6 +11500,44 @@ function reviewBook(site, catalog, active, progressKeys) {
     );
     if (selected != null) $('ch' + selected)?.scrollIntoView({ block: 'start' });
   }
+  // One local bookmark stores the last successful simulation, not unsubmitted edits.
+  function bookmark() {
+    const mark = read('bookmark', null);
+    const lab = find(mark?.id);
+    return lab && Number.isSafeInteger(mark.step) && mark.step >= 0 &&
+      Array.isArray(mark.values) && mark.values.length === lab.fields.length &&
+      mark.values.every(x => typeof x === 'string' && x.length <= 500) ? mark : null;
+  }
+  let pendingMark = null;
+  function desk() {
+    const mark = bookmark();
+    $('resumeStep').hidden = !mark;
+    if (mark) $('resumeStep').textContent = '继续 · ' + find(mark.id).name + ' / 第 ' + (mark.step + 1) + ' 步';
+    $('pinStatus').textContent = '';
+    const related = EXAM_BANK.filter(q => q.lab === current.id);
+    const pool = related.length ? related : EXAM_BANK.filter(q => q.chapter === current.chapter);
+    $('practiceOne').hidden = !pool.length;
+    if (!pool.length) return;
+    const question = pool[Math.floor(Math.random() * pool.length)];
+    $('practiceOne').href = examHref(question);
+    $('practiceOne').textContent = (related.length ? '关联真题' : '本章真题') + ' · ' +
+      question.year + ' 年第 ' + question.number + ' 题 ↗';
+  }
+  $('pinStep').onclick = () => {
+    pause();
+    const mark = { id: current.id, step: idx, values: params[current.id].map(String) };
+    save('bookmark', mark);
+    desk();
+    $('pinStatus').textContent = JSON.stringify(bookmark()) === JSON.stringify(mark)
+      ? '已标记' : '无法保存，请允许本地存储';
+  };
+  $('resumeStep').onclick = () => {
+    pendingMark = bookmark();
+    if (!pendingMark) return desk();
+    if (location.hash === '#' + pendingMark.id) route();
+    else location.hash = pendingMark.id;
+  };
+
   function route() {
     pause();
     focusMode(false);
@@ -11487,8 +11580,14 @@ function reviewBook(site, catalog, active, progressKeys) {
       examRun = which === 'exam' && EXAM_BANK.find(q => q.id === step && q.lab === current.id && q.run);
       if (examRun) params[current.id] = examRun.run.map(String);
       if (selectedCase) params[current.id] = selectedCase.values.map(String);
+      const resume = pendingMark?.id === current.id ? pendingMark : null;
+      pendingMark = null;
+      if (resume) params[current.id] = resume.values;
       fields();
-      run(values(), selectedCase && /^\d+$/.test(step) ? Math.max(0, +step - 1) : 0);
+      const firstStep = selectedCase && /^\d+$/.test(step) ? Math.max(0, +step - 1) : 0;
+      run(values(), resume?.step ?? firstStep);
+      desk();
+      if (resume) $('player').scrollIntoView({ block: 'center' });
       study();
       star();
     } else if (view === 'exams') {
@@ -11605,7 +11704,7 @@ function reviewBook(site, catalog, active, progressKeys) {
       e.altKey ||
       e.ctrlKey ||
       e.metaKey ||
-      e.target.closest('input,textarea,select,summary')
+      e.target.closest('input,textarea,select,summary') || $('reviewBook')?.open
     )
       return;
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {

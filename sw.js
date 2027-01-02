@@ -1,5 +1,5 @@
 const PREFIX = 'cs408-lab-v';
-const CACHE = PREFIX + '2';
+const CACHE = PREFIX + '3';
 const CORE = [
   "./",
   "./architecture.js",

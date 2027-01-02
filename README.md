@@ -19,10 +19,21 @@
 </p>
 
 <p align="center">
-  <sub>配套实验室：<a href="https://github.com/OXWWXO/math-lab">Math Lab（考研数学）</a> · <a href="https://github.com/OXWWXO/NetLab">NetLab（计网实验）</a> · <a href="https://github.com/OXWWXO/cs408-rag">CS408 RAG（真题助教）</a> · <a href="https://oxwwxo.github.io/">全部项目 ↗</a></sub>
+  <sub>配套实验室：<a href="https://github.com/OXWWXO/math-lab">Math Lab（考研数学）</a> · <a href="https://github.com/OXWWXO/NetLab">PacketPath（计网实验）</a> · <a href="https://github.com/OXWWXO/cs408-rag">CS408 RAG（真题助教）</a> · <a href="https://oxwwxo.github.io/">全部项目 ↗</a></sub>
 </p>
 
 [![分支误判第 3 拍，BEQ 在 EX 判定跳转，ADDI 和 SW 被标红清空](docs/readme/branch.png)](https://oxwwxo.github.io/cs408-lab/#pipeline/6/3)
+
+实验标题下方可直接进入关联真题。点击「标记这一步」会暂停演示，将当前实验的运行参数和步骤保存在本机浏览器。再次打开任一实验，点击「继续」即可回到标记位置。每次标记替换上一次记录，复习本导出不包含这条便签。
+
+**[打开实验书签 ↗](https://oxwwxo.github.io/cs408-lab/)**　·　[浏览全部作品](https://oxwwxo.github.io/)
+
+<details>
+<summary>查看 CS408 Lab 实际界面</summary>
+
+[![CS408 Lab 实机截图](docs/interface.webp)](https://oxwwxo.github.io/cs408-lab/)
+
+</details>
 
 ## 从真题跳进一次逐步推演
 

@@ -62,7 +62,7 @@
       localStorage.setItem('cs408-' + key, JSON.stringify(v));
     } catch {}
   }
-  let dark = read('dark', true),
+  let dark = read('dark', false),
     stars = read('stars', []),
     completed = read('done', []),
     answers = read('answers', {});
@@ -821,6 +821,44 @@
     );
     if (selected != null) $('ch' + selected)?.scrollIntoView({ block: 'start' });
   }
+  // One local bookmark stores the last successful simulation, not unsubmitted edits.
+  function bookmark() {
+    const mark = read('bookmark', null);
+    const lab = find(mark?.id);
+    return lab && Number.isSafeInteger(mark.step) && mark.step >= 0 &&
+      Array.isArray(mark.values) && mark.values.length === lab.fields.length &&
+      mark.values.every(x => typeof x === 'string' && x.length <= 500) ? mark : null;
+  }
+  let pendingMark = null;
+  function desk() {
+    const mark = bookmark();
+    $('resumeStep').hidden = !mark;
+    if (mark) $('resumeStep').textContent = '继续 · ' + find(mark.id).name + ' / 第 ' + (mark.step + 1) + ' 步';
+    $('pinStatus').textContent = '';
+    const related = EXAM_BANK.filter(q => q.lab === current.id);
+    const pool = related.length ? related : EXAM_BANK.filter(q => q.chapter === current.chapter);
+    $('practiceOne').hidden = !pool.length;
+    if (!pool.length) return;
+    const question = pool[Math.floor(Math.random() * pool.length)];
+    $('practiceOne').href = examHref(question);
+    $('practiceOne').textContent = (related.length ? '关联真题' : '本章真题') + ' · ' +
+      question.year + ' 年第 ' + question.number + ' 题 ↗';
+  }
+  $('pinStep').onclick = () => {
+    pause();
+    const mark = { id: current.id, step: idx, values: params[current.id].map(String) };
+    save('bookmark', mark);
+    desk();
+    $('pinStatus').textContent = JSON.stringify(bookmark()) === JSON.stringify(mark)
+      ? '已标记' : '无法保存，请允许本地存储';
+  };
+  $('resumeStep').onclick = () => {
+    pendingMark = bookmark();
+    if (!pendingMark) return desk();
+    if (location.hash === '#' + pendingMark.id) route();
+    else location.hash = pendingMark.id;
+  };
+
   function route() {
     pause();
     focusMode(false);
@@ -863,8 +901,14 @@
       examRun = which === 'exam' && EXAM_BANK.find(q => q.id === step && q.lab === current.id && q.run);
       if (examRun) params[current.id] = examRun.run.map(String);
       if (selectedCase) params[current.id] = selectedCase.values.map(String);
+      const resume = pendingMark?.id === current.id ? pendingMark : null;
+      pendingMark = null;
+      if (resume) params[current.id] = resume.values;
       fields();
-      run(values(), selectedCase && /^\d+$/.test(step) ? Math.max(0, +step - 1) : 0);
+      const firstStep = selectedCase && /^\d+$/.test(step) ? Math.max(0, +step - 1) : 0;
+      run(values(), resume?.step ?? firstStep);
+      desk();
+      if (resume) $('player').scrollIntoView({ block: 'center' });
       study();
       star();
     } else if (view === 'exams') {
@@ -981,7 +1025,7 @@
       e.altKey ||
       e.ctrlKey ||
       e.metaKey ||
-      e.target.closest('input,textarea,select,summary')
+      e.target.closest('input,textarea,select,summary') || $('reviewBook')?.open
     )
       return;
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
